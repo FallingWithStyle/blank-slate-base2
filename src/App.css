@@ -40,7 +40,8 @@ body {
 
 .app-nav {
   display: flex;
-  gap: 1rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .app-nav button {
@@ -288,5 +289,34 @@ body {
 
   .shortcuts {
     justify-content: center;
+  }
+
+  .app-nav {
+    gap: 0.25rem;
+  }
+
+  .app-nav button {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .app-nav {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .app-nav button {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
   }
 }

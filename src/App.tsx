@@ -1,8 +1,12 @@
 import { useState, useEffect, act } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { AIService } from '@/services/aiService';
+import { ReviewService } from '@/services/reviewService';
 import { CaptureInterface } from '@/components/CaptureInterface';
 import { ProcessingInterface } from '@/components/ProcessingInterface';
+import { DailyReviewInterface } from '@/components/DailyReviewInterface';
+import { WeeklyReviewDashboard } from '@/components/WeeklyReviewDashboard';
+import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 import { InboxItem } from '@/types';
 import { AIModelConfig } from '@/types/ai';
 import './App.css';
@@ -27,9 +31,13 @@ function App() {
     return new AIService(aiConfig);
   });
 
+  const [reviewService] = useState(() => 
+    new ReviewService(databaseService, aiService)
+  );
+
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
   const [unprocessedCount, setUnprocessedCount] = useState(0);
-  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing'>('capture');
+  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics'>('capture');
 
   useEffect(() => {
     loadInboxItems();
@@ -97,6 +105,24 @@ function App() {
           >
             Process ({unprocessedCount})
           </button>
+          <button
+            className={currentView === 'daily-review' ? 'active' : ''}
+            onClick={() => setCurrentView('daily-review')}
+          >
+            Daily Review
+          </button>
+          <button
+            className={currentView === 'weekly-review' ? 'active' : ''}
+            onClick={() => setCurrentView('weekly-review')}
+          >
+            Weekly Review
+          </button>
+          <button
+            className={currentView === 'analytics' ? 'active' : ''}
+            onClick={() => setCurrentView('analytics')}
+          >
+            Analytics
+          </button>
         </nav>
       </header>
 
@@ -138,6 +164,27 @@ function App() {
           <ProcessingInterface
             databaseService={databaseService}
             aiService={aiService}
+          />
+        )}
+
+        {currentView === 'daily-review' && (
+          <DailyReviewInterface
+            databaseService={databaseService}
+            reviewService={reviewService}
+          />
+        )}
+
+        {currentView === 'weekly-review' && (
+          <WeeklyReviewDashboard
+            databaseService={databaseService}
+            reviewService={reviewService}
+          />
+        )}
+
+        {currentView === 'analytics' && (
+          <AnalyticsDashboard
+            databaseService={databaseService}
+            reviewService={reviewService}
           />
         )}
       </main>

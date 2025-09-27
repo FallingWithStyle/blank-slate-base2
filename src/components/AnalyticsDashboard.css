@@ -1,0 +1,326 @@
+.analytics-dashboard {
+  padding: 25px;
+  max-width: 1200px;
+  margin: 20px auto;
+  background-color: var(--color-background-secondary);
+  border-radius: 10px;
+  box-shadow: var(--shadow-elevation-medium);
+  color: var(--color-text-primary);
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.analytics-header h2 {
+  color: var(--color-primary);
+  font-size: 2.2em;
+  margin: 0;
+}
+
+.refresh-button {
+  padding: 10px 20px;
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.refresh-button:hover {
+  background-color: var(--color-accent-dark);
+  transform: translateY(-2px);
+}
+
+.analytics-loading,
+.analytics-error {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.analytics-loading h2,
+.analytics-error h2 {
+  color: var(--color-primary);
+  margin-bottom: 15px;
+}
+
+.analytics-loading p,
+.analytics-error p {
+  color: var(--color-text-secondary);
+  font-size: 1.1em;
+  margin-bottom: 20px;
+}
+
+.analytics-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.metrics-section {
+  background-color: var(--color-background-tertiary);
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: var(--shadow-elevation-low);
+}
+
+.metrics-section h3 {
+  color: var(--color-accent);
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.6em;
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 10px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.metric-card {
+  background-color: var(--color-background-card);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-elevation-extra-low);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-elevation-low);
+}
+
+.metric-value {
+  font-size: 2.5em;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 0.9em;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.trend-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trend-summary {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background-color: var(--color-background-card);
+  border-radius: 8px;
+  box-shadow: var(--shadow-elevation-extra-low);
+}
+
+.trend-value {
+  font-size: 2.2em;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.trend-direction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1em;
+  color: var(--color-text-secondary);
+}
+
+.trend-indicator {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.trend-up {
+  color: var(--color-success);
+}
+
+.trend-down {
+  color: var(--color-error);
+}
+
+.trend-stable {
+  color: var(--color-text-secondary);
+}
+
+.trend-chart {
+  background-color: var(--color-background-card);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow-elevation-extra-low);
+}
+
+.chart-container {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  height: 200px;
+  gap: 10px;
+}
+
+.chart-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+.bar-fill {
+  background: linear-gradient(to top, var(--color-accent), var(--color-accent-light));
+  border-radius: 4px 4px 0 0;
+  width: 100%;
+  min-height: 20px;
+  transition: height 0.3s ease;
+}
+
+.bar-label {
+  position: absolute;
+  bottom: -25px;
+  font-size: 0.8em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.bar-value {
+  position: absolute;
+  top: -25px;
+  font-size: 0.8em;
+  font-weight: bold;
+  color: var(--color-primary);
+  background-color: var(--color-background-card);
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-elevation-extra-low);
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.insight-card {
+  background-color: var(--color-background-card);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: var(--shadow-elevation-extra-low);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.insight-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-elevation-low);
+}
+
+.insight-card h4 {
+  color: var(--color-accent);
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 1.2em;
+}
+
+.insight-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-item {
+  background-color: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+
+.insight-value {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: var(--color-primary);
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .analytics-dashboard {
+    padding: 15px;
+    margin: 10px;
+  }
+
+  .analytics-header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .analytics-header h2 {
+    font-size: 1.8em;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+  }
+
+  .metric-card {
+    padding: 15px;
+  }
+
+  .metric-value {
+    font-size: 2em;
+  }
+
+  .trend-summary {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .chart-container {
+    height: 150px;
+  }
+
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-container {
+    height: 120px;
+  }
+
+  .bar-label {
+    font-size: 0.7em;
+  }
+
+  .bar-value {
+    font-size: 0.7em;
+  }
+}

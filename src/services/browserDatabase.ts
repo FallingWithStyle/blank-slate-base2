@@ -1,5 +1,15 @@
 import { InboxItem, GTDItem, Project, DatabaseConfig, AISuggestions, GTDCategory } from '@/types';
 import { AISession, AISessionHistory } from '@/types/ai';
+import { 
+  ReviewSession, 
+  ReviewMetrics, 
+  ReviewChecklist, 
+  ReviewReminder, 
+  AIAccuracyMetrics, 
+  TrendData, 
+  TrendDataPoint,
+  ReviewType 
+} from '@/types/review';
 
 export class BrowserDatabaseService {
   private config: DatabaseConfig;
@@ -358,6 +368,296 @@ export class BrowserDatabaseService {
     return data.gtdItems.filter((item: GTDItem) => 
       item.tags && tags.some(tag => item.tags!.includes(tag))
     );
+  }
+
+  // Review Session Management
+  async createReviewSession(session: Omit<ReviewSession, 'id'>): Promise<ReviewSession> {
+    const id = this.generateId();
+    const newSession: ReviewSession = {
+      id,
+      ...session
+    };
+
+    const data = this.getData();
+    if (!data.reviewSessions) {
+      data.reviewSessions = [];
+    }
+    data.reviewSessions.unshift(newSession);
+    this.saveData(data);
+
+    return newSession;
+  }
+
+  async updateReviewSession(id: string, updates: Partial<ReviewSession>): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewSessions) return;
+
+    const sessionIndex = data.reviewSessions.findIndex((session: ReviewSession) => session.id === id);
+    if (sessionIndex !== -1) {
+      data.reviewSessions[sessionIndex] = {
+        ...data.reviewSessions[sessionIndex],
+        ...updates
+      };
+      this.saveData(data);
+    }
+  }
+
+  async getReviewSession(id: string): Promise<ReviewSession | null> {
+    const data = this.getData();
+    if (!data.reviewSessions) return null;
+
+    const session = data.reviewSessions.find((session: ReviewSession) => session.id === id);
+    if (session) {
+      // Convert date strings back to Date objects
+      session.startTime = new Date(session.startTime);
+      if (session.endTime) session.endTime = new Date(session.endTime);
+    }
+    return session || null;
+  }
+
+  async getReviewSessions(limit: number, offset: number): Promise<ReviewSession[]> {
+    const data = this.getData();
+    if (!data.reviewSessions) return [];
+
+    const sessions = data.reviewSessions.slice(offset, offset + limit);
+    // Convert date strings back to Date objects
+    return sessions.map((session: any) => ({
+      ...session,
+      startTime: new Date(session.startTime),
+      endTime: session.endTime ? new Date(session.endTime) : undefined
+    }));
+  }
+
+  async deleteReviewSession(id: string): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewSessions) return;
+
+    data.reviewSessions = data.reviewSessions.filter((session: ReviewSession) => session.id !== id);
+    this.saveData(data);
+  }
+
+  // Review Metrics Management
+  async saveReviewMetrics(metrics: ReviewMetrics): Promise<void> {
+    const data = this.getData();
+    data.reviewMetrics = metrics;
+    this.saveData(data);
+  }
+
+  async getReviewMetrics(): Promise<ReviewMetrics | null> {
+    const data = this.getData();
+    if (!data.reviewMetrics) return null;
+
+    const metrics = data.reviewMetrics;
+    return {
+      ...metrics,
+      lastUpdated: new Date(metrics.lastUpdated)
+    };
+  }
+
+  // Review Checklist Management
+  async saveReviewChecklist(checklist: ReviewChecklist): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewChecklists) {
+      data.reviewChecklists = {};
+    }
+    data.reviewChecklists[checklist.type] = checklist;
+    this.saveData(data);
+  }
+
+  async getReviewChecklist(type: ReviewType): Promise<ReviewChecklist | null> {
+    const data = this.getData();
+    if (!data.reviewChecklists || !data.reviewChecklists[type]) return null;
+
+    const checklist = data.reviewChecklists[type];
+    return {
+      ...checklist,
+      completedAt: checklist.completedAt ? new Date(checklist.completedAt) : undefined
+    };
+  }
+
+  async updateChecklistProgress(checklistId: string, itemId: string, completed: boolean): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewChecklists) return;
+
+    // Find the checklist by type (since we store by type, not by ID)
+    const checklistType = Object.keys(data.reviewChecklists).find(
+      type => data.reviewChecklists[type].id === checklistId
+    );
+    
+    if (checklistType) {
+      const checklist = data.reviewChecklists[checklistType];
+      if (completed) {
+        if (!checklist.completedItems.includes(itemId)) {
+          checklist.completedItems.push(itemId);
+        }
+      } else {
+        checklist.completedItems = checklist.completedItems.filter(id => id !== itemId);
+      }
+      this.saveData(data);
+    }
+  }
+
+  async completeChecklist(checklistId: string, completedAt: Date): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewChecklists) return;
+
+    const checklistType = Object.keys(data.reviewChecklists).find(
+      type => data.reviewChecklists[type].id === checklistId
+    );
+    
+    if (checklistType) {
+      data.reviewChecklists[checklistType].completedAt = completedAt;
+      this.saveData(data);
+    }
+  }
+
+  // Review Reminders Management
+  async createReviewReminder(reminder: ReviewReminder): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewReminders) {
+      data.reviewReminders = [];
+    }
+    data.reviewReminders.push(reminder);
+    this.saveData(data);
+  }
+
+  async getUpcomingReminders(): Promise<ReviewReminder[]> {
+    const data = this.getData();
+    if (!data.reviewReminders) return [];
+
+    const now = new Date();
+    return data.reviewReminders
+      .filter((reminder: ReviewReminder) => 
+        reminder.isActive && new Date(reminder.scheduledTime) > now
+      )
+      .map((reminder: any) => ({
+        ...reminder,
+        scheduledTime: new Date(reminder.scheduledTime)
+      }));
+  }
+
+  async dismissReminder(reminderId: string): Promise<void> {
+    const data = this.getData();
+    if (!data.reviewReminders) return;
+
+    const reminderIndex = data.reviewReminders.findIndex((reminder: ReviewReminder) => reminder.id === reminderId);
+    if (reminderIndex !== -1) {
+      data.reviewReminders[reminderIndex].isActive = false;
+      this.saveData(data);
+    }
+  }
+
+  // Review Analytics
+  async calculateProductivityTrends(period: 'daily' | 'weekly' | 'monthly'): Promise<TrendData> {
+    const data = this.getData();
+    if (!data.reviewSessions) {
+      return {
+        period,
+        dataPoints: [],
+        trend: 'stable',
+        changePercentage: 0
+      };
+    }
+
+    const sessions = data.reviewSessions
+      .filter((session: ReviewSession) => session.status === 'completed')
+      .sort((a: ReviewSession, b: ReviewSession) => 
+        new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+      );
+
+    const dataPoints: TrendDataPoint[] = sessions.map((session: ReviewSession) => ({
+      date: new Date(session.startTime),
+      value: this.calculateProductivityScore(session),
+      label: `${session.type} review`
+    }));
+
+    const trend = this.calculateTrend(dataPoints);
+    const changePercentage = this.calculateChangePercentage(dataPoints);
+
+    return {
+      period,
+      dataPoints,
+      trend,
+      changePercentage
+    };
+  }
+
+  async getAIAccuracyMetrics(): Promise<AIAccuracyMetrics> {
+    const data = this.getData();
+    if (!data.reviewSessions) {
+      return {
+        totalSuggestions: 0,
+        acceptedSuggestions: 0,
+        rejectedSuggestions: 0,
+        accuracyRate: 0,
+        averageConfidence: 0,
+        lastUpdated: new Date()
+      };
+    }
+
+    const completedSessions = data.reviewSessions.filter(
+      (session: ReviewSession) => session.status === 'completed'
+    );
+
+    const totalSuggestions = completedSessions.reduce(
+      (sum: number, session: ReviewSession) => 
+        sum + session.aiSuggestionsAccepted + session.aiSuggestionsRejected, 0
+    );
+
+    const acceptedSuggestions = completedSessions.reduce(
+      (sum: number, session: ReviewSession) => sum + session.aiSuggestionsAccepted, 0
+    );
+
+    const rejectedSuggestions = completedSessions.reduce(
+      (sum: number, session: ReviewSession) => sum + session.aiSuggestionsRejected, 0
+    );
+
+    const accuracyRate = totalSuggestions > 0 ? acceptedSuggestions / totalSuggestions : 0;
+
+    return {
+      totalSuggestions,
+      acceptedSuggestions,
+      rejectedSuggestions,
+      accuracyRate,
+      averageConfidence: 0.8, // This would be calculated from AI session data
+      lastUpdated: new Date()
+    };
+  }
+
+  // Helper methods for analytics
+  private calculateProductivityScore(session: ReviewSession): number {
+    // Simple productivity score based on items processed and AI accuracy
+    const baseScore = Math.min(session.itemsProcessed * 0.5, 10);
+    const aiAccuracy = session.aiSuggestionsAccepted / 
+      (session.aiSuggestionsAccepted + session.aiSuggestionsRejected || 1);
+    const timeEfficiency = Math.max(0, 1 - (session.duration / 3600)); // Penalize long sessions
+    
+    return Math.round((baseScore + aiAccuracy * 2 + timeEfficiency) * 10) / 10;
+  }
+
+  private calculateTrend(dataPoints: TrendDataPoint[]): 'up' | 'down' | 'stable' {
+    if (dataPoints.length < 2) return 'stable';
+    
+    const firstHalf = dataPoints.slice(0, Math.floor(dataPoints.length / 2));
+    const secondHalf = dataPoints.slice(Math.floor(dataPoints.length / 2));
+    
+    const firstAvg = firstHalf.reduce((sum, point) => sum + point.value, 0) / firstHalf.length;
+    const secondAvg = secondHalf.reduce((sum, point) => sum + point.value, 0) / secondHalf.length;
+    
+    const change = (secondAvg - firstAvg) / firstAvg;
+    
+    if (change > 0.05) return 'up';
+    if (change < -0.05) return 'down';
+    return 'stable';
+  }
+
+  private calculateChangePercentage(dataPoints: TrendDataPoint[]): number {
+    if (dataPoints.length < 2) return 0;
+    
+    const first = dataPoints[0].value;
+    const last = dataPoints[dataPoints.length - 1].value;
+    
+    return Math.round(((last - first) / first) * 100 * 100) / 100; // Round to 2 decimal places
   }
 
   close(): void {
