@@ -72,10 +72,7 @@ function App() {
     loadUnprocessedCount(); // Update unprocessed count
   };
 
-  const handleProcessingComplete = () => {
-    loadInboxItems(); // Refresh inbox items
-    loadUnprocessedCount(); // Update unprocessed count
-  };
+  // Removed unused function
 
   return (
     <div className="app">

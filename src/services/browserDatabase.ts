@@ -148,6 +148,26 @@ export class BrowserDatabaseService {
     return newItem;
   }
 
+  async updateGTDItem(id: string, updates: Partial<GTDItem>): Promise<void> {
+    const data = this.getData();
+    const itemIndex = data.gtdItems.findIndex((item: GTDItem) => item.id === id);
+    
+    if (itemIndex !== -1) {
+      data.gtdItems[itemIndex] = {
+        ...data.gtdItems[itemIndex],
+        ...updates,
+        modifiedAt: new Date(),
+      };
+      this.saveData(data);
+    }
+  }
+
+  async deleteGTDItem(id: string): Promise<void> {
+    const data = this.getData();
+    data.gtdItems = data.gtdItems.filter((item: GTDItem) => item.id !== id);
+    this.saveData(data);
+  }
+
   // Project operations
   async createProject(project: Omit<Project, 'id' | 'createdAt' | 'modifiedAt'>): Promise<Project> {
     const id = this.generateId();
@@ -237,9 +257,9 @@ export class BrowserDatabaseService {
     data.aiSessionHistory.totalItemsProcessed += session.itemsProcessed;
     
     // Calculate average processing time
-    const completedSessions = data.aiSessionHistory.sessions.filter(s => s.endTime);
+    const completedSessions = data.aiSessionHistory.sessions.filter((s: AISession) => s.endTime);
     if (completedSessions.length > 0) {
-      const totalTime = completedSessions.reduce((sum, s) => {
+      const totalTime = completedSessions.reduce((sum: number, s: AISession) => {
         const duration = s.endTime!.getTime() - s.startTime.getTime();
         return sum + duration;
       }, 0);
@@ -247,6 +267,97 @@ export class BrowserDatabaseService {
     }
     
     this.saveData(data);
+  }
+
+  // GTD Bucket Management Operations
+  async getGTDItemsByCategory(category: GTDCategory): Promise<GTDItem[]> {
+    const data = this.getData();
+    return data.gtdItems.filter((item: GTDItem) => item.category === category);
+  }
+
+  async getNextActions(): Promise<GTDItem[]> {
+    return this.getGTDItemsByCategory('next-actions');
+  }
+
+  async getWaitingFor(): Promise<GTDItem[]> {
+    return this.getGTDItemsByCategory('waiting-for');
+  }
+
+  async getSomedayMaybe(): Promise<GTDItem[]> {
+    return this.getGTDItemsByCategory('someday-maybe');
+  }
+
+  async getReference(): Promise<GTDItem[]> {
+    return this.getGTDItemsByCategory('reference');
+  }
+
+  // Project Management Operations
+  async getProjects(): Promise<Project[]> {
+    const data = this.getData();
+    return data.projects;
+  }
+
+  async getProject(id: string): Promise<Project | null> {
+    const data = this.getData();
+    return data.projects.find((project: Project) => project.id === id) || null;
+  }
+
+  async updateProject(id: string, updates: Partial<Project>): Promise<void> {
+    const data = this.getData();
+    const projectIndex = data.projects.findIndex((project: Project) => project.id === id);
+    
+    if (projectIndex !== -1) {
+      data.projects[projectIndex] = {
+        ...data.projects[projectIndex],
+        ...updates,
+        modifiedAt: new Date(),
+      };
+      this.saveData(data);
+    }
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    const data = this.getData();
+    data.projects = data.projects.filter((project: Project) => project.id !== id);
+    this.saveData(data);
+  }
+
+  async getProjectActions(projectId: string): Promise<GTDItem[]> {
+    const data = this.getData();
+    return data.gtdItems.filter((item: GTDItem) => item.projectId === projectId);
+  }
+
+  // Search and Filtering Operations
+  async searchItems(query: string): Promise<GTDItem[]> {
+    const data = this.getData();
+    const lowercaseQuery = query.toLowerCase();
+    
+    return data.gtdItems.filter((item: GTDItem) => {
+      const contentMatch = item.content.toLowerCase().includes(lowercaseQuery);
+      const tagMatch = item.tags?.some(tag => tag.toLowerCase().includes(lowercaseQuery));
+      const contextMatch = item.context?.some(ctx => ctx.toLowerCase().includes(lowercaseQuery));
+      
+      return contentMatch || tagMatch || contextMatch;
+    });
+  }
+
+  async getItemsByPriority(priority: 'high' | 'medium' | 'low'): Promise<GTDItem[]> {
+    const data = this.getData();
+    return data.gtdItems.filter((item: GTDItem) => item.priority === priority);
+  }
+
+  async getItemsByContext(context: string): Promise<GTDItem[]> {
+    const data = this.getData();
+    return data.gtdItems.filter((item: GTDItem) => 
+      item.context?.includes(context)
+    );
+  }
+
+  async getItemsByTags(tags: string[]): Promise<GTDItem[]> {
+    const data = this.getData();
+    return data.gtdItems.filter((item: GTDItem) => 
+      item.tags && tags.some(tag => item.tags!.includes(tag))
+    );
   }
 
   close(): void {

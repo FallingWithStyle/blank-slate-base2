@@ -125,7 +125,7 @@ export class AIService {
     }
   }
 
-  private createFallbackSuggestion(content: string): AISuggestions {
+  private createFallbackSuggestion(_content: string): AISuggestions {
     return {
       isActionable: false,
       confidence: 0.1,

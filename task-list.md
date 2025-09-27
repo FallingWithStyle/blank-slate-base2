@@ -35,22 +35,22 @@
 **Goal**: Build local AI system for GTD classification and suggestions
 
 ### Story 2.1: Local AI Integration
-- [ ] Set up LLaMA model integration via llama.cpp
-- [ ] Implement model loading and initialization
-- [ ] Create AI service layer for text processing
-- [ ] Add model configuration and path management
+- [x] Set up LLaMA model integration via llama.cpp
+- [x] Implement model loading and initialization
+- [x] Create AI service layer for text processing
+- [x] Add model configuration and path management
 
 ### Story 2.2: GTD Classification System
-- [ ] Implement actionable vs non-actionable classification
-- [ ] Build project/category suggestion engine
-- [ ] Create next action phrasing recommendations
-- [ ] Add confidence scoring for AI suggestions
+- [x] Implement actionable vs non-actionable classification
+- [x] Build project/category suggestion engine
+- [x] Create next action phrasing recommendations
+- [x] Add confidence scoring for AI suggestions
 
 ### Story 2.3: AI Processing Interface
-- [ ] Design daily inbox review interface
-- [ ] Implement batch processing of inbox items
-- [ ] Add user confirmation/editing workflow
-- [ ] Create AI suggestion display components
+- [x] Design daily inbox review interface
+- [x] Implement batch processing of inbox items
+- [x] Add user confirmation/editing workflow
+- [x] Create AI suggestion display components
 
 ---
 

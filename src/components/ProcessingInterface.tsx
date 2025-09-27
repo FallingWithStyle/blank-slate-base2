@@ -129,7 +129,12 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
               onReject={() => handleRejectSuggestion(currentItem.id)}
               onEdit={(updates) => {
                 // Handle editing suggestions
-                const updatedSuggestions = { ...currentItem.aiSuggestions, ...updates };
+                const updatedSuggestions = { 
+                  ...currentItem.aiSuggestions!, 
+                  ...updates,
+                  isActionable: updates.isActionable ?? currentItem.aiSuggestions!.isActionable,
+                  confidence: updates.confidence ?? currentItem.aiSuggestions!.confidence
+                };
                 handleAcceptSuggestion(currentItem.id, updatedSuggestions);
               }}
             />
