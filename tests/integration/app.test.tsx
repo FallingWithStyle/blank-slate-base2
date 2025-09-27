@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { act } from '@testing-library/react';
 import App from '@/App';
 
 // Mock localStorage
@@ -28,6 +27,9 @@ jest.mock('@/services/voiceRecognition', () => ({
     isSupported: jest.fn(() => false),
     isListening: jest.fn(() => false),
     getTranscript: jest.fn(() => undefined),
+    startListening: jest.fn(),
+    stopListening: jest.fn(),
+    clearTranscript: jest.fn(),
   })),
 }));
 
@@ -36,16 +38,20 @@ describe('App Integration', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the main application', () => {
-    render(<App />);
+  it('renders the main application', async () => {
+    await act(async () => {
+      render(<App />);
+    });
     
     expect(screen.getByText('Lucce')).toBeInTheDocument();
     expect(screen.getByText('Capture')).toBeInTheDocument();
     expect(screen.getByText('Inbox (0)')).toBeInTheDocument();
   });
 
-  it('shows capture interface by default', () => {
-    render(<App />);
+  it('shows capture interface by default', async () => {
+    await act(async () => {
+      render(<App />);
+    });
     
     expect(screen.getByText('Capture Your Thoughts')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Type your thoughts here... or use voice input')).toBeInTheDocument();
@@ -53,7 +59,10 @@ describe('App Integration', () => {
 
   it('switches between capture and inbox views', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
     
     const inboxButton = screen.getByText('Inbox (0)');
     
@@ -67,7 +76,10 @@ describe('App Integration', () => {
 
   it('handles text input and saving', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
 
     const textarea = screen.getByPlaceholderText('Type your thoughts here... or use voice input');
     const saveButton = screen.getByText('Save');

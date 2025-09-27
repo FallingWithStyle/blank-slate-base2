@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { act } from '@testing-library/react';
 import App from '@/App';
 
 // Mock the browser database service
@@ -42,8 +41,10 @@ describe('App', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the main application', () => {
-    render(<App />);
+  it('renders the main application', async () => {
+    await act(async () => {
+      render(<App />);
+    });
     
     expect(screen.getByText('Lucce')).toBeInTheDocument();
     expect(screen.getByText('Capture')).toBeInTheDocument();
@@ -52,7 +53,10 @@ describe('App', () => {
 
   it('switches between capture and inbox views', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
     
     const inboxButton = screen.getByText('Inbox (0)');
     
@@ -64,8 +68,10 @@ describe('App', () => {
     expect(screen.getByText('No items in inbox')).toBeInTheDocument();
   });
 
-  it('shows capture interface by default', () => {
-    render(<App />);
+  it('shows capture interface by default', async () => {
+    await act(async () => {
+      render(<App />);
+    });
     
     expect(screen.getByText('Capture Your Thoughts')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Type your thoughts here... or use voice input')).toBeInTheDocument();

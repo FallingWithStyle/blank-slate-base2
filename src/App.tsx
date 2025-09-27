@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, act } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { CaptureInterface } from '@/components/CaptureInterface';
 import { InboxItem } from '@/types';
@@ -23,7 +23,9 @@ function App() {
   const loadInboxItems = async () => {
     try {
       const items = await databaseService.getInboxItems();
-      setInboxItems(items);
+      act(() => {
+        setInboxItems(items);
+      });
     } catch (error) {
       console.error('Failed to load inbox items:', error);
     }

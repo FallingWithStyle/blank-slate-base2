@@ -111,6 +111,188 @@ describe('VoiceRecognitionService', () => {
       expect(state.transcript).toBeUndefined();
       expect(state.error).toBeUndefined();
     });
+
+    it('should handle start listening when already listening', () => {
+      // First start listening
+      voiceService.startListening();
+      if (mockSpeechRecognition.onstart) {
+        mockSpeechRecognition.onstart();
+      }
+      
+      // Try to start again - should stop first
+      voiceService.startListening();
+      expect(mockSpeechRecognition.stop).toHaveBeenCalled();
+    });
+
+    it('should handle start listening when not supported', () => {
+      // Create service without SpeechRecognition
+      const originalSpeechRecognition = (window as any).SpeechRecognition;
+      delete (window as any).SpeechRecognition;
+      delete (window as any).webkitSpeechRecognition;
+      
+      const testService = new VoiceRecognitionService();
+      testService.startListening();
+      
+      const state = testService.getState();
+      expect(state.error).toContain('Speech recognition not available');
+      
+      // Restore
+      (window as any).SpeechRecognition = originalSpeechRecognition;
+    });
+
+    it('should handle start listening errors', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      mockSpeechRecognition.start.mockImplementation(() => {
+        throw new Error('Start failed');
+      });
+      
+      voiceService.startListening();
+      
+      const state = voiceService.getState();
+      expect(state.error).toContain('Failed to start listening');
+      
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('Speech Recognition Events', () => {
+    it('should handle onstart event', () => {
+      const mockListener = jest.fn();
+      voiceService.subscribe(mockListener);
+      
+      if (mockSpeechRecognition.onstart) {
+        mockSpeechRecognition.onstart();
+      }
+      
+      const state = voiceService.getState();
+      expect(state.isListening).toBe(true);
+      expect(state.isProcessing).toBe(false);
+    });
+
+    it('should handle onresult event with final transcript', () => {
+      const mockListener = jest.fn();
+      voiceService.subscribe(mockListener);
+      
+      const mockEvent = {
+        resultIndex: 0,
+        results: [
+          [{ transcript: 'Hello world', confidence: 0.9 }]
+        ]
+      };
+      
+      // Mock the results array to have isFinal property
+      Object.defineProperty(mockEvent.results[0], 'isFinal', {
+        value: true,
+        writable: false
+      });
+      
+      if (mockSpeechRecognition.onresult) {
+        mockSpeechRecognition.onresult(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.transcript).toBe('Hello world');
+      expect(state.isProcessing).toBe(false);
+    });
+
+    it('should handle onresult event with interim transcript', () => {
+      const mockListener = jest.fn();
+      voiceService.subscribe(mockListener);
+      
+      const mockEvent = {
+        resultIndex: 0,
+        results: [
+          [{ transcript: 'Hello', confidence: 0.8 }]
+        ]
+      };
+      
+      // Mock the results array to have isFinal property
+      Object.defineProperty(mockEvent.results[0], 'isFinal', {
+        value: false,
+        writable: false
+      });
+      
+      if (mockSpeechRecognition.onresult) {
+        mockSpeechRecognition.onresult(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.transcript).toBe('Hello');
+      expect(state.isProcessing).toBe(true);
+    });
+
+    it('should handle onerror event with no-speech error', () => {
+      const mockListener = jest.fn();
+      voiceService.subscribe(mockListener);
+      
+      const mockEvent = { error: 'no-speech' };
+      
+      if (mockSpeechRecognition.onerror) {
+        mockSpeechRecognition.onerror(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.isListening).toBe(false);
+      expect(state.isProcessing).toBe(false);
+      expect(state.error).toBe('No speech detected. Please try again.');
+    });
+
+    it('should handle onerror event with audio-capture error', () => {
+      const mockEvent = { error: 'audio-capture' };
+      
+      if (mockSpeechRecognition.onerror) {
+        mockSpeechRecognition.onerror(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.error).toBe('No microphone found. Please check your microphone.');
+    });
+
+    it('should handle onerror event with not-allowed error', () => {
+      const mockEvent = { error: 'not-allowed' };
+      
+      if (mockSpeechRecognition.onerror) {
+        mockSpeechRecognition.onerror(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.error).toBe('Microphone permission denied. Please allow microphone access.');
+    });
+
+    it('should handle onerror event with network error', () => {
+      const mockEvent = { error: 'network' };
+      
+      if (mockSpeechRecognition.onerror) {
+        mockSpeechRecognition.onerror(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.error).toBe('Network error occurred during speech recognition.');
+    });
+
+    it('should handle onerror event with unknown error', () => {
+      const mockEvent = { error: 'unknown-error' };
+      
+      if (mockSpeechRecognition.onerror) {
+        mockSpeechRecognition.onerror(mockEvent);
+      }
+      
+      const state = voiceService.getState();
+      expect(state.error).toBe('Speech recognition error: unknown-error');
+    });
+
+    it('should handle onend event', () => {
+      const mockListener = jest.fn();
+      voiceService.subscribe(mockListener);
+      
+      if (mockSpeechRecognition.onend) {
+        mockSpeechRecognition.onend();
+      }
+      
+      const state = voiceService.getState();
+      expect(state.isListening).toBe(false);
+      expect(state.isProcessing).toBe(false);
+    });
   });
 
   describe('Utility Methods', () => {

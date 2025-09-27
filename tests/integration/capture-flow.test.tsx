@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { act } from '@testing-library/react';
 import App from '@/App';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 
@@ -69,7 +68,10 @@ describe('Capture Flow Integration', () => {
 
   it('completes full capture flow from text input to inbox', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
 
     // Start in capture view
     expect(screen.getByText('Capture Your Thoughts')).toBeInTheDocument();
@@ -105,7 +107,10 @@ describe('Capture Flow Integration', () => {
 
   it('handles auto-save functionality', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
 
     const textarea = screen.getByPlaceholderText('Type your thoughts here... or use voice input');
     
@@ -122,7 +127,10 @@ describe('Capture Flow Integration', () => {
 
   it('handles keyboard shortcuts correctly', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    
+    await act(async () => {
+      render(<App />);
+    });
 
     const textarea = screen.getByPlaceholderText('Type your thoughts here... or use voice input');
     
