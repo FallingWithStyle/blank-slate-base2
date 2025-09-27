@@ -84,8 +84,6 @@ export const WeeklyReviewDashboard: React.FC<WeeklyReviewDashboardProps> = ({
   const handleCompleteReview = async () => {
     try {
       await completeReview();
-      // Reset data after completion
-      setChecklist(null);
     } catch (err) {
       console.error('Failed to complete weekly review:', err);
     }
@@ -94,8 +92,6 @@ export const WeeklyReviewDashboard: React.FC<WeeklyReviewDashboardProps> = ({
   const handleSkipReview = async () => {
     try {
       await skipReview();
-      // Reset data after skipping
-      setChecklist(null);
     } catch (err) {
       console.error('Failed to skip weekly review:', err);
     }

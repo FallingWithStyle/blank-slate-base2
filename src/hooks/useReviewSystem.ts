@@ -51,6 +51,18 @@ export const useReviewSystem = (reviewService: ReviewService, databaseService: B
 
       const session = await reviewService.startReviewSession(type);
       setCurrentSession(session);
+
+      // Load the checklist and data for the review session
+      if (session) {
+        const [checklist, inboxData, nextActionsData] = await Promise.all([
+          reviewService.getReviewChecklist(type),
+          databaseService.getInboxItems(50, 0),
+          databaseService.getNextActions()
+        ]);
+        setCurrentChecklist(checklist);
+        setInboxItems(inboxData);
+        setNextActions(nextActionsData);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start review session');
     } finally {

@@ -51,7 +51,7 @@ describe('useReviewSystem', () => {
       totalReviewsCompleted: 0
     });
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       // Wait for the effect to run
@@ -90,7 +90,7 @@ describe('useReviewSystem', () => {
     });
     mockReviewService.startReviewSession.mockResolvedValue(mockSession);
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     // Wait for initial loading to complete
     await act(async () => {
@@ -133,7 +133,7 @@ describe('useReviewSystem', () => {
     mockReviewService.startReviewSession.mockResolvedValue(mockSession);
     mockReviewService.completeReviewSession.mockResolvedValue();
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     // Wait for initial loading to complete
     await act(async () => {
@@ -181,7 +181,7 @@ describe('useReviewSystem', () => {
     mockReviewService.startReviewSession.mockResolvedValue(mockSession);
     mockReviewService.skipReviewSession.mockResolvedValue();
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     // Wait for initial loading to complete
     await act(async () => {
@@ -216,7 +216,7 @@ describe('useReviewSystem', () => {
 
     mockReviewService.getReviewMetrics.mockResolvedValue(mockMetrics);
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       await result.current.loadMetrics();
@@ -230,7 +230,7 @@ describe('useReviewSystem', () => {
     const errorMessage = 'Failed to start review session';
     mockReviewService.startReviewSession.mockRejectedValue(new Error(errorMessage));
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       await result.current.startReview('daily');
@@ -244,7 +244,7 @@ describe('useReviewSystem', () => {
     const errorMessage = 'Failed to load metrics';
     mockReviewService.getReviewMetrics.mockRejectedValue(new Error(errorMessage));
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       await result.current.loadMetrics();
@@ -267,7 +267,7 @@ describe('useReviewSystem', () => {
       duration: 0
     });
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     // First call fails
     await act(async () => {
@@ -293,7 +293,7 @@ describe('useReviewSystem', () => {
 
     mockReviewService.startReviewSession.mockReturnValue(startReviewPromise);
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     // Start review operation
     act(() => {
@@ -333,7 +333,7 @@ describe('useReviewSystem', () => {
 
     mockReviewService.getActiveReviewSession.mockResolvedValue(mockSession);
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       // Wait for the effect to run
@@ -359,7 +359,7 @@ describe('useReviewSystem', () => {
     mockReviewService.getActiveReviewSession.mockResolvedValue(null);
     mockReviewService.getReviewMetrics.mockResolvedValue(mockMetrics);
 
-    const { result } = renderHook(() => useReviewSystem(mockReviewService));
+    const { result } = renderHook(() => useReviewSystem(mockReviewService, mockDatabaseService));
 
     await act(async () => {
       // Wait for the effect to run

@@ -18,45 +18,17 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
   const {
     currentSession,
     reviewMetrics,
+    currentChecklist,
+    inboxItems,
+    nextActions,
     isLoading,
     error,
     startReview,
     completeReview,
     skipReview,
     clearError
-  } = useReviewSystem(reviewService);
+  } = useReviewSystem(reviewService, databaseService);
 
-  const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
-  const [nextActions, setNextActions] = useState<GTDItem[]>([]);
-  const [checklist, setChecklist] = useState<ReviewChecklist | null>(null);
-  const [isDataLoading, setIsDataLoading] = useState(false);
-
-  // Load data when component mounts or when review starts
-  useEffect(() => {
-    if (currentSession) {
-      loadReviewData();
-    }
-  }, [currentSession]);
-
-  const loadReviewData = async () => {
-    try {
-      setIsDataLoading(true);
-      
-      const [inboxData, nextActionsData, checklistData] = await Promise.all([
-        databaseService.getInboxItems(50, 0),
-        databaseService.getNextActions(),
-        reviewService.getReviewChecklist('daily')
-      ]);
-
-      setInboxItems(inboxData);
-      setNextActions(nextActionsData);
-      setChecklist(checklistData);
-    } catch (err) {
-      console.error('Failed to load review data:', err);
-    } finally {
-      setIsDataLoading(false);
-    }
-  };
 
   const handleStartReview = async () => {
     try {
@@ -69,10 +41,6 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
   const handleCompleteReview = async () => {
     try {
       await completeReview();
-      // Reset data after completion
-      setInboxItems([]);
-      setNextActions([]);
-      setChecklist(null);
     } catch (err) {
       console.error('Failed to complete review:', err);
     }
@@ -81,46 +49,34 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
   const handleSkipReview = async () => {
     try {
       await skipReview();
-      // Reset data after skipping
-      setInboxItems([]);
-      setNextActions([]);
-      setChecklist(null);
     } catch (err) {
       console.error('Failed to skip review:', err);
     }
   };
 
   const handleChecklistItemToggle = async (itemId: string, completed: boolean) => {
-    if (!checklist) return;
+    if (!currentChecklist) return;
 
     try {
-      await reviewService.updateChecklistProgress(checklist.id, itemId, completed);
-      
-      // Update local state
-      setChecklist(prev => prev ? {
-        ...prev,
-        completedItems: completed
-          ? [...prev.completedItems, itemId]
-          : prev.completedItems.filter(id => id !== itemId)
-      } : null);
+      await reviewService.updateChecklistProgress(currentChecklist.id, itemId, completed);
     } catch (err) {
       console.error('Failed to update checklist:', err);
     }
   };
 
   const getProgressPercentage = (): number => {
-    if (!checklist) return 0;
-    const requiredItems = checklist.items.filter(item => item.required);
+    if (!currentChecklist) return 0;
+    const requiredItems = currentChecklist.items.filter(item => item.required);
     const completedRequired = requiredItems.filter(item => 
-      checklist.completedItems.includes(item.id)
+      currentChecklist.completedItems.includes(item.id)
     );
     return requiredItems.length > 0 ? (completedRequired.length / requiredItems.length) * 100 : 0;
   };
 
   const canCompleteReview = (): boolean => {
-    if (!checklist) return false;
-    const requiredItems = checklist.items.filter(item => item.required);
-    return requiredItems.every(item => checklist.completedItems.includes(item.id));
+    if (!currentChecklist) return false;
+    const requiredItems = currentChecklist.items.filter(item => item.required);
+    return requiredItems.every(item => currentChecklist.completedItems.includes(item.id));
   };
 
   if (error) {
@@ -175,31 +131,27 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
         <h2>Daily Review</h2>
         <div className="review-status">
           <span className="status-indicator">Review in Progress</span>
-          {checklist && (
+          {currentChecklist && (
             <span className="progress-indicator">
-              Progress: {checklist.completedItems.length}/{checklist.items.filter(item => item.required).length}
+              Progress: {currentChecklist.completedItems.length}/{currentChecklist.items.filter(item => item.required).length}
             </span>
           )}
         </div>
       </div>
 
-      {isDataLoading ? (
-        <div className="loading-state">
-          <p>Loading review data...</p>
-        </div>
-      ) : (
+      {currentSession ? (
         <div className="review-content">
           {/* Checklist Section */}
-          {checklist && (
+          {currentChecklist && (
             <div className="checklist-section">
               <h3>Review Checklist</h3>
               <div className="checklist-items">
-                {checklist.items.map(item => (
+                {currentChecklist.items.map(item => (
                   <div key={item.id} className="checklist-item">
                     <label className="checklist-label">
                       <input
                         type="checkbox"
-                        checked={checklist.completedItems.includes(item.id)}
+                        checked={currentChecklist.completedItems.includes(item.id)}
                         onChange={(e) => handleChecklistItemToggle(item.id, e.target.checked)}
                         className="checklist-checkbox"
                       />
@@ -275,6 +227,34 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
               {isLoading ? 'Completing...' : 'Complete Review'}
             </button>
           </div>
+        </div>
+      ) : (
+        <div className="daily-review-start">
+          <h2>Daily Review</h2>
+          <div className="review-intro">
+            <p>Take a few minutes to review your system and process your inbox.</p>
+            {reviewMetrics && (
+              <div className="review-stats">
+                <div className="stat">
+                  <span className="stat-label">Streak:</span>
+                  <span className="stat-value">{reviewMetrics.streakDays} days</span>
+                </div>
+                <div className="stat">
+                  <span className="stat-label">Completion Rate:</span>
+                  <span className="stat-value">
+                    {Math.round(reviewMetrics.dailyReviewCompletionRate * 100)}%
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+          <button 
+            onClick={handleStartReview} 
+            disabled={isLoading}
+            className="start-review-button"
+          >
+            {isLoading ? 'Starting review...' : 'Start Daily Review'}
+          </button>
         </div>
       )}
 

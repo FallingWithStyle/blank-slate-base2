@@ -328,16 +328,35 @@ describe('WeeklyReviewDashboard', () => {
   });
 
   it('should display project status review section', async () => {
+    // Mock the hook to return an active session
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'weekly',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: mockWeeklyChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 3, isComplete: false }),
+      clearError: jest.fn(),
+    });
+
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Weekly Review in Progress')).toBeInTheDocument();
@@ -350,16 +369,35 @@ describe('WeeklyReviewDashboard', () => {
   });
 
   it('should display waiting for follow-up section', async () => {
+    // Mock the hook to return an active session
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'weekly',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: mockWeeklyChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 3, isComplete: false }),
+      clearError: jest.fn(),
+    });
+
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Weekly Review in Progress')).toBeInTheDocument();
@@ -371,16 +409,35 @@ describe('WeeklyReviewDashboard', () => {
   });
 
   it('should allow marking checklist items as complete', async () => {
+    // Mock the hook to return an active session
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'weekly',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: mockWeeklyChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 3, isComplete: false }),
+      clearError: jest.fn(),
+    });
+
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Weekly Review in Progress')).toBeInTheDocument();
@@ -399,16 +456,35 @@ describe('WeeklyReviewDashboard', () => {
   });
 
   it('should show progress indicator for weekly review', async () => {
+    // Mock the hook to return an active session
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'weekly',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: mockWeeklyChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 3, isComplete: false }),
+      clearError: jest.fn(),
+    });
+
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Weekly Review in Progress')).toBeInTheDocument();
@@ -425,18 +501,35 @@ describe('WeeklyReviewDashboard', () => {
       completedItems: ['item-1', 'item-2', 'item-3']
     };
 
-    mockReviewService.getReviewChecklist.mockResolvedValue(completedChecklist);
+    // Mock the hook to return an active session with completed checklist
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'weekly',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: completedChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 3, total: 3, isComplete: true }),
+      clearError: jest.fn(),
+    });
 
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Weekly Review in Progress')).toBeInTheDocument();
@@ -464,18 +557,26 @@ describe('WeeklyReviewDashboard', () => {
   });
 
   it('should handle errors gracefully', async () => {
-    mockReviewService.startReviewSession.mockRejectedValue(new Error('Failed to start weekly review'));
+    // Mock the hook to return an error state
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: null,
+      reviewMetrics: mockReviewMetrics,
+      currentChecklist: null,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems.filter(item => item.category === 'next-actions'),
+      isLoading: false,
+      error: 'Failed to start weekly review',
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue(mockReviewMetrics),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 3, isComplete: false }),
+      clearError: jest.fn(),
+    });
 
     render(<WeeklyReviewDashboard databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Start Weekly Review')).toBeInTheDocument();
-    });
-
-    const startButton = screen.getByText('Start Weekly Review');
-    await act(async () => {
-      fireEvent.click(startButton);
-    });
 
     await waitFor(() => {
       expect(screen.getByText('Error: Failed to start weekly review')).toBeInTheDocument();
