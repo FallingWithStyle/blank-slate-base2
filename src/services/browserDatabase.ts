@@ -1,4 +1,4 @@
-import { InboxItem, GTDItem, Project, DatabaseConfig, AISuggestions } from '@/types';
+import { InboxItem, GTDItem, Project, DatabaseConfig, AISuggestions, GTDCategory } from '@/types';
 import { AISession, AISessionHistory } from '@/types/ai';
 
 export class BrowserDatabaseService {

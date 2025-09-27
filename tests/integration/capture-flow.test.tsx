@@ -26,6 +26,7 @@ jest.mock('@/services/voiceRecognition', () => ({
 jest.mock('@/services/browserDatabase', () => ({
   BrowserDatabaseService: jest.fn().mockImplementation(() => ({
     getInboxItems: jest.fn().mockResolvedValue([]),
+    getUnprocessedInboxItems: jest.fn().mockResolvedValue([]),
     createInboxItem: jest.fn().mockResolvedValue({
       id: 'test-id',
       content: 'Test item',
@@ -55,6 +56,7 @@ describe('Capture Flow Integration', () => {
 
     mockDatabaseService = {
       getInboxItems: mockGetInboxItems,
+      getUnprocessedInboxItems: jest.fn().mockResolvedValue([]),
       createInboxItem: mockCreateInboxItem,
     } as any;
 

@@ -7,6 +7,7 @@ import App from '@/App';
 jest.mock('@/services/browserDatabase', () => ({
   BrowserDatabaseService: jest.fn().mockImplementation(() => ({
     getInboxItems: jest.fn().mockResolvedValue([]),
+    getUnprocessedInboxItems: jest.fn().mockResolvedValue([]),
     createInboxItem: jest.fn().mockResolvedValue({
       id: 'test-id',
       content: 'Test item',

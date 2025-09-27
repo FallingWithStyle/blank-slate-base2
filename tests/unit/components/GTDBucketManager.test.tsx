@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GTDBucketManager } from '../../../src/components/GTDBucketManager';
 import { BrowserDatabaseService } from '../../../src/services/browserDatabase';
@@ -59,7 +59,9 @@ describe('GTDBucketManager', () => {
 
       mockDatabaseService.getNextActions.mockResolvedValue(mockItems);
 
-      render(<GTDBucketManager />);
+      await act(async () => {
+        render(<GTDBucketManager />);
+      });
 
       await waitFor(() => {
         expect(screen.getByText('Call John about project')).toBeInTheDocument();
@@ -80,11 +82,18 @@ describe('GTDBucketManager', () => {
         },
       ];
 
+      // Mock both getNextActions (initial load) and getWaitingFor (tab switch)
+      mockDatabaseService.getNextActions.mockResolvedValue([]);
       mockDatabaseService.getWaitingFor.mockResolvedValue(mockItems);
+      mockDatabaseService.getProjects.mockResolvedValue([]);
 
-      render(<GTDBucketManager />);
+      await act(async () => {
+        render(<GTDBucketManager />);
+      });
 
-      fireEvent.click(screen.getByText('Waiting For'));
+      await act(async () => {
+        fireEvent.click(screen.getByText('Waiting For'));
+      });
 
       await waitFor(() => {
         expect(screen.getByText('Email response from Sarah')).toBeInTheDocument();
@@ -103,11 +112,18 @@ describe('GTDBucketManager', () => {
         },
       ];
 
+      // Mock both getNextActions (initial load) and getSomedayMaybe (tab switch)
+      mockDatabaseService.getNextActions.mockResolvedValue([]);
       mockDatabaseService.getSomedayMaybe.mockResolvedValue(mockItems);
+      mockDatabaseService.getProjects.mockResolvedValue([]);
 
-      render(<GTDBucketManager />);
+      await act(async () => {
+        render(<GTDBucketManager />);
+      });
 
-      fireEvent.click(screen.getByText('Someday/Maybe'));
+      await act(async () => {
+        fireEvent.click(screen.getByText('Someday/Maybe'));
+      });
 
       await waitFor(() => {
         expect(screen.getByText('Learn Spanish')).toBeInTheDocument();
@@ -126,11 +142,18 @@ describe('GTDBucketManager', () => {
         },
       ];
 
+      // Mock both getNextActions (initial load) and getReference (tab switch)
+      mockDatabaseService.getNextActions.mockResolvedValue([]);
       mockDatabaseService.getReference.mockResolvedValue(mockItems);
+      mockDatabaseService.getProjects.mockResolvedValue([]);
 
-      render(<GTDBucketManager />);
+      await act(async () => {
+        render(<GTDBucketManager />);
+      });
 
-      fireEvent.click(screen.getByText('Reference'));
+      await act(async () => {
+        fireEvent.click(screen.getByText('Reference'));
+      });
 
       await waitFor(() => {
         expect(screen.getByText('Meeting notes from Q4')).toBeInTheDocument();

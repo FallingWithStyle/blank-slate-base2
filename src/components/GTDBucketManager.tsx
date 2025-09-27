@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { GTDItem, GTDCategory, Project } from '../types';
+import { GTDItem, Project } from '../types';
 import { BrowserDatabaseService } from '../services/browserDatabase';
 
 interface GTDBucketManagerProps {

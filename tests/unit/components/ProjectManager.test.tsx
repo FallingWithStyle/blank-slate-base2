@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ProjectManager } from '../../../src/components/ProjectManager';
 import { BrowserDatabaseService } from '../../../src/services/browserDatabase';
@@ -60,7 +60,9 @@ describe('ProjectManager', () => {
 
       mockDatabaseService.getProjects.mockResolvedValue(mockProjects);
 
-      render(<ProjectManager />);
+      await act(async () => {
+        render(<ProjectManager />);
+      });
 
       await waitFor(() => {
         expect(screen.getByText('Website Redesign')).toBeInTheDocument();
