@@ -58,22 +58,22 @@
 **Goal**: Implement complete GTD workflow with proper categorization
 
 ### Story 3.1: GTD Bucket Management
-- [ ] Create Next Actions list interface
-- [ ] Implement Waiting For tracking system
-- [ ] Build Someday/Maybe list management
-- [ ] Add Reference material organization
+- [x] Create Next Actions list interface
+- [x] Implement Waiting For tracking system
+- [x] Build Someday/Maybe list management
+- [x] Add Reference material organization
 
 ### Story 3.2: Project Management
-- [ ] Design project creation and editing interface
-- [ ] Implement project-to-actions relationship tracking
-- [ ] Add project status and progress indicators
-- [ ] Create project review functionality
+- [x] Design project creation and editing interface
+- [x] Implement project-to-actions relationship tracking
+- [x] Add project status and progress indicators
+- [x] Create project review functionality
 
 ### Story 3.3: Search and Filter System
-- [ ] Implement full-text search across all items
-- [ ] Add filtering by category, date, and status
-- [ ] Create saved search functionality
-- [ ] Build advanced query interface
+- [x] Implement full-text search across all items
+- [x] Add filtering by category, date, and status
+- [x] Create saved search functionality
+- [x] Build advanced query interface
 
 ---
 
