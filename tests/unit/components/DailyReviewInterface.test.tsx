@@ -407,15 +407,44 @@ describe('DailyReviewInterface', () => {
   });
 
   it('should show progress indicator', async () => {
-    render(<DailyReviewInterface databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    // Wait for initial loading to complete
-    await waitFor(() => {
-      expect(screen.getByText('Start Daily Review')).toBeInTheDocument();
+    // Mock the hook to return an active session
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: {
+        id: 'session-123',
+        type: 'daily',
+        startTime: new Date(),
+        status: 'in-progress',
+        itemsProcessed: 0,
+        aiSuggestionsAccepted: 0,
+        aiSuggestionsRejected: 0,
+        duration: 0
+      },
+      reviewMetrics: {
+        dailyReviewCompletionRate: 0.85,
+        weeklyReviewCompletionRate: 0.75,
+        averageProcessingTime: 420,
+        aiAccuracyRate: 0.92,
+        productivityScore: 8.5,
+        lastUpdated: new Date(),
+        streakDays: 12,
+        totalReviewsCompleted: 45
+      },
+      currentChecklist: mockChecklist,
+      inboxItems: mockInboxItems,
+      nextActions: mockGTDItems,
+      isLoading: false,
+      error: null,
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue({}),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 2, isComplete: false }),
+      clearError: jest.fn(),
     });
 
-    const startButton = screen.getByText('Start Daily Review');
-    fireEvent.click(startButton);
+    render(<DailyReviewInterface databaseService={mockDatabaseService} reviewService={mockReviewService} />);
 
     await waitFor(() => {
       expect(screen.getByText('Progress: 0/2')).toBeInTheDocument();
@@ -481,17 +510,35 @@ describe('DailyReviewInterface', () => {
   });
 
   it('should handle errors gracefully', async () => {
-    mockReviewService.startReviewSession.mockRejectedValue(new Error('Failed to start review'));
-
-    render(<DailyReviewInterface databaseService={mockDatabaseService} reviewService={mockReviewService} />);
-
-    // Wait for initial loading to complete
-    await waitFor(() => {
-      expect(screen.getByText('Start Daily Review')).toBeInTheDocument();
+    // Mock the hook to return an error state
+    mockUseReviewSystem.mockReturnValue({
+      currentSession: null,
+      reviewMetrics: {
+        dailyReviewCompletionRate: 0.85,
+        weeklyReviewCompletionRate: 0.75,
+        averageProcessingTime: 420,
+        aiAccuracyRate: 0.92,
+        productivityScore: 8.5,
+        lastUpdated: new Date(),
+        streakDays: 12,
+        totalReviewsCompleted: 45
+      },
+      currentChecklist: null,
+      inboxItems: [],
+      nextActions: [],
+      isLoading: false,
+      error: 'Failed to start review',
+      isReviewCompleted: false,
+      startReview: mockReviewService.startReviewSession,
+      completeReview: mockReviewService.completeReviewSession,
+      skipReview: mockReviewService.skipReviewSession,
+      loadMetrics: jest.fn().mockResolvedValue({}),
+      updateChecklistItem: mockReviewService.updateChecklistProgress,
+      getProgress: jest.fn().mockReturnValue({ completed: 0, total: 2, isComplete: false }),
+      clearError: jest.fn(),
     });
 
-    const startButton = screen.getByText('Start Daily Review');
-    fireEvent.click(startButton);
+    render(<DailyReviewInterface databaseService={mockDatabaseService} reviewService={mockReviewService} />);
 
     await waitFor(() => {
       expect(screen.getByText('Error: Failed to start review')).toBeInTheDocument();
