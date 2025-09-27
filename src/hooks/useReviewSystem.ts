@@ -17,7 +17,7 @@ export const useReviewSystem = (reviewService: ReviewService, databaseService: B
   const [nextActions, setNextActions] = useState<GTDItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isReviewCompleted, setIsReviewCompleted] = useState(false);
+  const [isReviewCompleted] = useState(false);
 
   // Load initial data on mount
   useEffect(() => {

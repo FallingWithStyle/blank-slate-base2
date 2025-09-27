@@ -70,7 +70,7 @@ export interface CaptureState {
 }
 
 export interface AppState {
-  currentView: 'capture' | 'inbox' | 'processing' | 'review';
+  currentView: 'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics';
   theme: 'light' | 'dark';
   sidebarOpen: boolean;
 }

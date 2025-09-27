@@ -1,4 +1,4 @@
-import { useState, useEffect, act } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { AIService } from '@/services/aiService';
 import { ReviewService } from '@/services/reviewService';
@@ -32,7 +32,7 @@ function App() {
   });
 
   const [reviewService] = useState(() => 
-    new ReviewService(databaseService, aiService)
+    new ReviewService(databaseService)
   );
 
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
@@ -48,9 +48,7 @@ function App() {
   const loadInboxItems = async () => {
     try {
       const items = await databaseService.getInboxItems();
-      act(() => {
-        setInboxItems(items);
-      });
+      setInboxItems(items);
     } catch (error) {
       console.error('Failed to load inbox items:', error);
     }
@@ -59,9 +57,7 @@ function App() {
   const loadUnprocessedCount = async () => {
     try {
       const unprocessedItems = await databaseService.getUnprocessedInboxItems();
-      act(() => {
-        setUnprocessedCount(unprocessedItems.length);
-      });
+      setUnprocessedCount(unprocessedItems.length);
     } catch (error) {
       console.error('Failed to load unprocessed count:', error);
     }
@@ -183,7 +179,6 @@ function App() {
 
         {currentView === 'analytics' && (
           <AnalyticsDashboard
-            databaseService={databaseService}
             reviewService={reviewService}
           />
         )}

@@ -39,7 +39,7 @@ export interface ReviewChecklistItem {
   title: string;
   description: string;
   required: boolean;
-  category: 'inbox' | 'projects' | 'waiting-for' | 'someday-maybe' | 'reference';
+  category: 'inbox' | 'projects' | 'next-actions' | 'waiting-for' | 'someday-maybe' | 'reference';
 }
 
 export interface TrendData {
@@ -78,5 +78,8 @@ export interface UserBehaviorInsights {
   preferredReviewType: ReviewType;
   commonSkipReasons: string[];
   improvementSuggestions: string[];
+  mostActiveDays: string[];
+  mostUsedFeatures: string[];
+  averageSessionDuration: number;
   lastUpdated: Date;
 }

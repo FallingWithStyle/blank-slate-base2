@@ -491,7 +491,7 @@ export class BrowserDatabaseService {
           checklist.completedItems.push(itemId);
         }
       } else {
-        checklist.completedItems = checklist.completedItems.filter(id => id !== itemId);
+        checklist.completedItems = checklist.completedItems.filter((id: string) => id !== itemId);
       }
       this.saveData(data);
     }

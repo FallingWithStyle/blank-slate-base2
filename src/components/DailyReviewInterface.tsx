@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { ReviewService } from '@/services/reviewService';
 import { useReviewSystem } from '@/hooks/useReviewSystem';
-import { InboxItem, GTDItem } from '@/types';
-import { ReviewChecklist, ReviewType } from '@/types/review';
 import './DailyReviewInterface.css';
 
 interface DailyReviewInterfaceProps {
@@ -64,14 +62,6 @@ export const DailyReviewInterface: React.FC<DailyReviewInterfaceProps> = ({
     }
   };
 
-  const getProgressPercentage = (): number => {
-    if (!currentChecklist) return 0;
-    const requiredItems = currentChecklist.items.filter(item => item.required);
-    const completedRequired = requiredItems.filter(item => 
-      currentChecklist.completedItems.includes(item.id)
-    );
-    return requiredItems.length > 0 ? (completedRequired.length / requiredItems.length) * 100 : 0;
-  };
 
   const canCompleteReview = (): boolean => {
     if (!currentChecklist) return false;

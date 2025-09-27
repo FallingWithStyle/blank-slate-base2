@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { ReviewService } from '@/services/reviewService';
 import {
   ReviewMetrics,
@@ -10,12 +9,10 @@ import {
 import './AnalyticsDashboard.css';
 
 interface AnalyticsDashboardProps {
-  databaseService: BrowserDatabaseService;
   reviewService: ReviewService;
 }
 
 export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
-  databaseService,
   reviewService,
 }) => {
   const [reviewMetrics, setReviewMetrics] = useState<ReviewMetrics | null>(null);
@@ -202,7 +199,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <div className="insight-card">
                 <h4>Most Active Days</h4>
                 <div className="insight-list">
-                  {userBehaviorInsights.mostActiveDays.map((day, index) => (
+                  {userBehaviorInsights.mostActiveDays.map((day: string, index: number) => (
                     <span key={index} className="insight-item">{day}</span>
                   ))}
                 </div>
@@ -210,7 +207,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <div className="insight-card">
                 <h4>Most Used Features</h4>
                 <div className="insight-list">
-                  {userBehaviorInsights.mostUsedFeatures.map((feature, index) => (
+                  {userBehaviorInsights.mostUsedFeatures.map((feature: string, index: number) => (
                     <span key={index} className="insight-item">{feature}</span>
                   ))}
                 </div>

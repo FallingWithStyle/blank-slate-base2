@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { ReviewService } from '@/services/reviewService';
 import { useReviewSystem } from '@/hooks/useReviewSystem';
-import { InboxItem, GTDItem, Project } from '@/types';
-import { ReviewChecklist, ReviewType } from '@/types/review';
+import { GTDItem, Project } from '@/types';
 import './WeeklyReviewDashboard.css';
 
 interface WeeklyReviewDashboardProps {
@@ -23,7 +22,6 @@ export const WeeklyReviewDashboard: React.FC<WeeklyReviewDashboardProps> = ({
     nextActions,
     isLoading: reviewLoading,
     error,
-    isReviewCompleted,
     startReview,
     completeReview,
     skipReview,
@@ -49,7 +47,7 @@ export const WeeklyReviewDashboard: React.FC<WeeklyReviewDashboardProps> = ({
     try {
       setIsDataLoading(true);
       
-      const [inboxData, nextActionsData, waitingForData, somedayMaybeData, projectsData] = await Promise.all([
+      const [, , waitingForData, somedayMaybeData, projectsData] = await Promise.all([
         databaseService.getInboxItems(50, 0),
         databaseService.getNextActions(),
         databaseService.getWaitingFor(),

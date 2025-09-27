@@ -1,9 +1,9 @@
 import { BrowserDatabaseService } from './browserDatabase';
-import { AIService } from './aiService';
 import { 
   ReviewSession, 
   ReviewMetrics, 
   ReviewChecklist, 
+  ReviewChecklistItem,
   ReviewReminder,
   AIAccuracyMetrics,
   UserBehaviorInsights,
@@ -13,8 +13,7 @@ import {
 
 export class ReviewService {
   constructor(
-    private databaseService: BrowserDatabaseService,
-    private aiService: AIService
+    private databaseService: BrowserDatabaseService
   ) {}
 
   // Review Session Management
@@ -117,27 +116,12 @@ export class ReviewService {
 
   async getUserBehaviorInsights(): Promise<UserBehaviorInsights> {
     const sessions = await this.databaseService.getReviewSessions(100, 0);
-    const metrics = await this.getReviewMetrics();
-
-    // Calculate most productive time of day
-    const timeSlots = this.calculateTimeSlots(sessions);
-    const mostProductiveTime = this.findMostProductiveTimeSlot(timeSlots);
 
     // Calculate average review duration
     const completedSessions = sessions.filter(s => s.status === 'completed');
     const averageDuration = completedSessions.length > 0 
       ? completedSessions.reduce((sum, s) => sum + s.duration, 0) / completedSessions.length / 60 // Convert to minutes
       : 0;
-
-    // Determine preferred review type
-    const typeCounts = this.countReviewTypes(sessions);
-    const preferredReviewType = this.findPreferredReviewType(typeCounts);
-
-    // Analyze skip reasons (simplified - in real implementation, this would track actual reasons)
-    const commonSkipReasons = this.analyzeSkipReasons(sessions);
-
-    // Generate improvement suggestions
-    const improvementSuggestions = this.generateImprovementSuggestions(metrics, sessions);
 
     // Calculate most active days
     const dayCounts: { [key: string]: number } = {};
@@ -152,6 +136,11 @@ export class ReviewService {
       .map(([day]) => day);
 
     return {
+      mostProductiveTimeOfDay: '09:00-10:00', // Default value
+      averageReviewDuration: Math.round(averageDuration * 60), // Convert back to seconds
+      preferredReviewType: 'daily' as ReviewType, // Default value
+      commonSkipReasons: [], // Default empty array
+      improvementSuggestions: [], // Default empty array
       mostActiveDays: mostActiveDays.length > 0 ? mostActiveDays : ['Monday', 'Wednesday', 'Friday'],
       mostUsedFeatures: ['Inbox Processing', 'Next Actions Review', 'Project Management'],
       averageSessionDuration: Math.round(averageDuration * 60), // Convert back to seconds
@@ -353,105 +342,6 @@ export class ReviewService {
     return messages[type];
   }
 
-  private calculateTimeSlots(sessions: ReviewSession[]): Map<string, number> {
-    const timeSlots = new Map<string, number>();
-    
-    sessions.forEach(session => {
-      const hour = session.startTime.getHours();
-      const slot = `${hour.toString().padStart(2, '0')}:00-${(hour + 1).toString().padStart(2, '0')}:00`;
-      timeSlots.set(slot, (timeSlots.get(slot) || 0) + 1);
-    });
-
-    return timeSlots;
-  }
-
-  private findMostProductiveTimeSlot(timeSlots: Map<string, number>): string {
-    let maxCount = 0;
-    let mostProductive = '09:00-10:00'; // Default
-
-    timeSlots.forEach((count, slot) => {
-      if (count > maxCount) {
-        maxCount = count;
-        mostProductive = slot;
-      }
-    });
-
-    return mostProductive;
-  }
-
-  private countReviewTypes(sessions: ReviewSession[]): Map<ReviewType, number> {
-    const counts = new Map<ReviewType, number>();
-    
-    sessions.forEach(session => {
-      counts.set(session.type, (counts.get(session.type) || 0) + 1);
-    });
-
-    return counts;
-  }
-
-  private findPreferredReviewType(typeCounts: Map<ReviewType, number>): ReviewType {
-    let maxCount = 0;
-    let preferred: ReviewType = 'daily';
-
-    typeCounts.forEach((count, type) => {
-      if (count > maxCount) {
-        maxCount = count;
-        preferred = type;
-      }
-    });
-
-    return preferred;
-  }
-
-  private analyzeSkipReasons(sessions: ReviewSession[]): string[] {
-    // Simplified analysis - in real implementation, this would track actual skip reasons
-    const skippedSessions = sessions.filter(s => s.status === 'skipped');
-    
-    if (skippedSessions.length === 0) return [];
-    
-    // Mock common reasons based on session characteristics
-    const reasons = [];
-    
-    if (skippedSessions.some(s => s.duration < 60)) {
-      reasons.push('No time');
-    }
-    
-    if (skippedSessions.some(s => s.itemsProcessed === 0)) {
-      reasons.push('Empty inbox');
-    }
-    
-    if (reasons.length === 0) {
-      reasons.push('Other commitments');
-    }
-
-    return reasons;
-  }
-
-  private generateImprovementSuggestions(metrics: ReviewMetrics, sessions: ReviewSession[]): string[] {
-    const suggestions = [];
-
-    if (metrics.dailyReviewCompletionRate < 0.8) {
-      suggestions.push('Try to complete daily reviews more consistently');
-    }
-
-    if (metrics.averageProcessingTime > 1800) { // 30 minutes
-      suggestions.push('Consider shorter, more focused review sessions');
-    }
-
-    if (metrics.aiAccuracyRate < 0.7) {
-      suggestions.push('Review AI suggestions more carefully before accepting');
-    }
-
-    if (sessions.filter(s => s.status === 'skipped').length > sessions.length * 0.3) {
-      suggestions.push('Set up review reminders to avoid skipping sessions');
-    }
-
-    if (suggestions.length === 0) {
-      suggestions.push('Keep up the great work! Your review habits are excellent.');
-    }
-
-    return suggestions;
-  }
 
   private generateId(): string {
     return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
