@@ -4,7 +4,7 @@
 - **Project Name**: Lucce
 - **Project ID**: LUC-001
 - **Version**: 0.2
-- **Last Updated**: 2025-01-27
+- **Last Updated**: 2025-09-27
 
 ---
 
@@ -12,22 +12,22 @@
 **Goal**: Implement fast, frictionless capture of ideas via text and voice
 
 ### Story 1.1: Text Capture Interface
-- [ ] Create empty note interface with auto-save functionality
-- [ ] Implement distraction-free writing environment
-- [ ] Add keyboard shortcuts for quick capture
-- [ ] Design responsive layout for various screen sizes
+- [x] Create empty note interface with auto-save functionality
+- [x] Implement distraction-free writing environment
+- [x] Add keyboard shortcuts for quick capture
+- [x] Design responsive layout for various screen sizes
 
 ### Story 1.2: Voice-to-Text Integration
-- [ ] Integrate Web Speech API for browser-based voice capture
+- [x] Integrate Web Speech API for browser-based voice capture
+- [x] Implement voice recording controls (start/stop/clear)
+- [x] Handle voice transcription errors gracefully
 - [ ] Implement native voice recognition for desktop (Electron)
-- [ ] Add voice recording controls (start/stop/clear)
-- [ ] Handle voice transcription errors gracefully
 
 ### Story 1.3: Inbox Storage System
-- [ ] Set up SQLite database schema for inbox items
-- [ ] Implement auto-save to local database
-- [ ] Add metadata tracking (created date, modified date, source)
-- [ ] Create inbox item data models
+- [x] Set up browser-based database schema for inbox items
+- [x] Add metadata tracking (created date, modified date, source)
+- [x] Create inbox item data models
+- [x] Implement auto-save to local database
 
 ---
 
