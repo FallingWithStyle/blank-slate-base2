@@ -1,4 +1,5 @@
-import { InboxItem, GTDItem, Project, DatabaseConfig } from '@/types';
+import { InboxItem, GTDItem, Project, DatabaseConfig, AISuggestions } from '@/types';
+import { AISession, AISessionHistory } from '@/types/ai';
 
 export class BrowserDatabaseService {
   private config: DatabaseConfig;
@@ -28,7 +29,43 @@ export class BrowserDatabaseService {
     if (typeof window === 'undefined') return { inboxItems: [], gtdItems: [], projects: [] };
     
     const data = localStorage.getItem(this.storageKey);
-    return data ? JSON.parse(data) : { inboxItems: [], gtdItems: [], projects: [] };
+    if (!data) return { inboxItems: [], gtdItems: [], projects: [] };
+    
+    const parsed = JSON.parse(data);
+    
+    // Convert date strings back to Date objects
+    if (parsed.inboxItems) {
+      parsed.inboxItems.forEach((item: any) => {
+        item.createdAt = new Date(item.createdAt);
+        item.modifiedAt = new Date(item.modifiedAt);
+      });
+    }
+    
+    if (parsed.gtdItems) {
+      parsed.gtdItems.forEach((item: any) => {
+        item.createdAt = new Date(item.createdAt);
+        item.modifiedAt = new Date(item.modifiedAt);
+        if (item.dueDate) item.dueDate = new Date(item.dueDate);
+        if (item.completedAt) item.completedAt = new Date(item.completedAt);
+      });
+    }
+    
+    if (parsed.projects) {
+      parsed.projects.forEach((project: any) => {
+        project.createdAt = new Date(project.createdAt);
+        project.modifiedAt = new Date(project.modifiedAt);
+        if (project.completedAt) project.completedAt = new Date(project.completedAt);
+      });
+    }
+    
+    if (parsed.aiSessionHistory && parsed.aiSessionHistory.sessions) {
+      parsed.aiSessionHistory.sessions.forEach((session: any) => {
+        session.startTime = new Date(session.startTime);
+        if (session.endTime) session.endTime = new Date(session.endTime);
+      });
+    }
+    
+    return parsed;
   }
 
   private saveData(data: any): void {
@@ -144,6 +181,72 @@ export class BrowserDatabaseService {
     const data = this.getData();
     const backupKey = `${this.storageKey}-backup-${new Date().toISOString().split('T')[0]}`;
     localStorage.setItem(backupKey, JSON.stringify(data));
+  }
+
+  // AI-specific operations
+  async getUnprocessedInboxItems(): Promise<InboxItem[]> {
+    const data = this.getData();
+    return data.inboxItems.filter((item: InboxItem) => 
+      item.status === 'unprocessed' && !item.aiSuggestions
+    );
+  }
+
+  async updateInboxItemWithAI(id: string, suggestions: AISuggestions): Promise<void> {
+    const data = this.getData();
+    const itemIndex = data.inboxItems.findIndex((item: InboxItem) => item.id === id);
+    
+    if (itemIndex === -1) {
+      throw new Error('Item not found');
+    }
+
+    data.inboxItems[itemIndex].aiSuggestions = suggestions;
+    data.inboxItems[itemIndex].status = 'processed';
+    data.inboxItems[itemIndex].modifiedAt = new Date();
+    this.saveData(data);
+  }
+
+  async batchUpdateWithAI(updates: Array<{id: string, suggestions: AISuggestions}>): Promise<void> {
+    const data = this.getData();
+    updates.forEach(({id, suggestions}) => {
+      const itemIndex = data.inboxItems.findIndex((item: InboxItem) => item.id === id);
+      if (itemIndex !== -1) {
+        data.inboxItems[itemIndex].aiSuggestions = suggestions;
+        data.inboxItems[itemIndex].status = 'processed';
+        data.inboxItems[itemIndex].modifiedAt = new Date();
+      }
+    });
+    this.saveData(data);
+  }
+
+  async getAISessionHistory(): Promise<AISessionHistory> {
+    const data = this.getData();
+    return data.aiSessionHistory || {
+      sessions: [],
+      totalItemsProcessed: 0,
+      averageProcessingTime: 0
+    };
+  }
+
+  async saveAISession(session: AISession): Promise<void> {
+    const data = this.getData();
+    if (!data.aiSessionHistory) {
+      data.aiSessionHistory = { sessions: [], totalItemsProcessed: 0, averageProcessingTime: 0 };
+    }
+    
+    data.aiSessionHistory.sessions.push(session);
+    data.aiSessionHistory.totalItemsProcessed += session.itemsProcessed;
+    
+    // Calculate average processing time
+    const completedSessions = data.aiSessionHistory.sessions.filter(s => s.endTime);
+    if (completedSessions.length > 0) {
+      const totalTime = completedSessions.reduce((sum, s) => {
+        const duration = s.endTime!.getTime() - s.startTime.getTime();
+        return sum + duration;
+      }, 0);
+      data.aiSessionHistory.averageProcessingTime = totalTime / completedSessions.length / 1000; // Convert to seconds
+    }
+    
+    this.saveData(data);
   }
 
   close(): void {

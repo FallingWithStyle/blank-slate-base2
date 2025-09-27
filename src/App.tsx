@@ -1,7 +1,10 @@
 import { useState, useEffect, act } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
+import { AIService } from '@/services/aiService';
 import { CaptureInterface } from '@/components/CaptureInterface';
+import { ProcessingInterface } from '@/components/ProcessingInterface';
 import { InboxItem } from '@/types';
+import { AIModelConfig } from '@/types/ai';
 import './App.css';
 
 function App() {
@@ -13,11 +16,25 @@ function App() {
     })
   );
 
+  const [aiService] = useState(() => {
+    const aiConfig: AIModelConfig = {
+      modelPath: './models/llama-3-7B-Q4_K_M.gguf',
+      modelType: 'llama-hub',
+      maxTokens: 200,
+      temperature: 0.7,
+      enabled: true
+    };
+    return new AIService(aiConfig);
+  });
+
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
-  const [currentView, setCurrentView] = useState<'capture' | 'inbox'>('capture');
+  const [unprocessedCount, setUnprocessedCount] = useState(0);
+  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing'>('capture');
 
   useEffect(() => {
     loadInboxItems();
+    loadUnprocessedCount();
+    initializeAI();
   }, []);
 
   const loadInboxItems = async () => {
@@ -31,8 +48,33 @@ function App() {
     }
   };
 
+  const loadUnprocessedCount = async () => {
+    try {
+      const unprocessedItems = await databaseService.getUnprocessedInboxItems();
+      act(() => {
+        setUnprocessedCount(unprocessedItems.length);
+      });
+    } catch (error) {
+      console.error('Failed to load unprocessed count:', error);
+    }
+  };
+
+  const initializeAI = async () => {
+    try {
+      await aiService.initialize();
+    } catch (error) {
+      console.error('Failed to initialize AI service:', error);
+    }
+  };
+
   const handleItemCaptured = (item: InboxItem) => {
     setInboxItems(prev => [item, ...prev]);
+    loadUnprocessedCount(); // Update unprocessed count
+  };
+
+  const handleProcessingComplete = () => {
+    loadInboxItems(); // Refresh inbox items
+    loadUnprocessedCount(); // Update unprocessed count
   };
 
   return (
@@ -51,6 +93,12 @@ function App() {
             onClick={() => setCurrentView('inbox')}
           >
             Inbox ({inboxItems.length})
+          </button>
+          <button
+            className={currentView === 'processing' ? 'active' : ''}
+            onClick={() => setCurrentView('processing')}
+          >
+            Process ({unprocessedCount})
           </button>
         </nav>
       </header>
@@ -78,12 +126,22 @@ function App() {
                       <span className="item-date">
                         {item.createdAt.toLocaleString()}
                       </span>
+                      {item.aiSuggestions && (
+                        <span className="ai-processed">AI Processed</span>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
+        )}
+
+        {currentView === 'processing' && (
+          <ProcessingInterface
+            databaseService={databaseService}
+            aiService={aiService}
+          />
         )}
       </main>
     </div>

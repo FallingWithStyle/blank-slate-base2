@@ -106,3 +106,4 @@ temp/
 
 # Test files
 tests/unit/test.db
+llama.cpp/
