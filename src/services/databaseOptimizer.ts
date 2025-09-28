@@ -1,4 +1,4 @@
-import { SQLiteDatabaseService } from './sqliteDatabase';
+import { BrowserDatabaseService } from './browserDatabase';
 import { InboxItem, GTDItem, Project } from '@/types';
 
 export interface PerformanceMetrics {
@@ -29,7 +29,7 @@ export interface BackupInfo {
 }
 
 export class DatabaseOptimizer {
-  constructor(private databaseService: SQLiteDatabaseService) {}
+  constructor(private databaseService: BrowserDatabaseService) {}
 
   /**
    * Optimize database schema for better performance

@@ -1,4 +1,4 @@
-import { SQLiteDatabaseService } from './sqliteDatabase';
+import { BrowserDatabaseService } from './browserDatabase';
 import { GTDItem, Project, GTDCategory } from '@/types';
 
 export type ExportFormat = 'json' | 'csv' | 'notion';
@@ -45,7 +45,7 @@ export interface ExportSchedule {
 }
 
 export class DataExportService {
-  constructor(private databaseService: SQLiteDatabaseService) {}
+  constructor(private databaseService: BrowserDatabaseService) {}
 
   /**
    * Export data to JSON format

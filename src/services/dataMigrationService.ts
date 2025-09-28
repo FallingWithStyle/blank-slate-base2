@@ -1,4 +1,4 @@
-import { SQLiteDatabaseService } from './sqliteDatabase';
+import { BrowserDatabaseService } from './browserDatabase';
 import { GTDItem, Project, GTDCategory } from '@/types';
 
 export interface MigrationResult {
@@ -35,7 +35,7 @@ export class DataMigrationService {
   private migrationHistory: MigrationHistory[] = [];
   private currentVersion = '1.0.0';
 
-  constructor(private databaseService: SQLiteDatabaseService) {
+  constructor(private databaseService: BrowserDatabaseService) {
     this.loadMigrationHistory();
   }
 

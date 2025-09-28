@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SQLiteDatabaseService } from '@/services/sqliteDatabase';
+import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { CloudSyncService } from '@/services/cloudSyncService';
 import { DataExportService } from '@/services/dataExportService';
 import { DataMigrationService } from '@/services/dataMigrationService';
@@ -7,8 +7,8 @@ import { DatabaseOptimizer } from '@/services/databaseOptimizer';
 import { SyncStatus, ExportOptions } from '@/services/cloudSyncService';
 
 interface DataManagementDashboardProps {
-  databaseService: SQLiteDatabaseService;
-  syncService: CloudSyncService;
+  databaseService: BrowserDatabaseService;
+  syncService: CloudSyncService | null;
   exportService: DataExportService;
   migrationService: DataMigrationService;
   optimizerService: DatabaseOptimizer;
@@ -38,8 +38,17 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
 
   const loadSyncStatus = async () => {
     try {
-      const status = await syncService.getSyncStatus();
-      setSyncStatus(status);
+      if (syncService) {
+        const status = await syncService.getSyncStatus();
+        setSyncStatus(status);
+      } else {
+        setSyncStatus({
+          status: 'disabled',
+          lastSync: new Date(),
+          itemsPending: 0,
+          conflicts: 0
+        });
+      }
     } catch (error) {
       console.error('Failed to load sync status:', error);
     }
@@ -104,12 +113,16 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
   const handleSyncToCloud = async () => {
     setIsLoading(true);
     try {
-      const result = await syncService.syncToCloud();
-      if (result.success) {
-        showMessage('success', `Sync completed successfully. ${result.itemsSynced} items synced.`);
-        await loadSyncStatus();
+      if (syncService) {
+        const result = await syncService.syncToCloud();
+        if (result.success) {
+          showMessage('success', `Sync completed successfully. ${result.itemsSynced} items synced.`);
+          await loadSyncStatus();
+        } else {
+          showMessage('error', `Sync failed: ${result.errors.join(', ')}`);
+        }
       } else {
-        showMessage('error', `Sync failed: ${result.errors.join(', ')}`);
+        showMessage('error', 'Cloud sync is not available - Notion service not configured');
       }
     } catch (error) {
       showMessage('error', `Sync failed: ${error}`);
@@ -121,12 +134,16 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
   const handleSyncFromCloud = async () => {
     setIsLoading(true);
     try {
-      const result = await syncService.syncFromCloud();
-      if (result.success) {
-        showMessage('success', `Sync completed successfully. ${result.itemsSynced} items synced.`);
-        await loadSyncStatus();
+      if (syncService) {
+        const result = await syncService.syncFromCloud();
+        if (result.success) {
+          showMessage('success', `Sync completed successfully. ${result.itemsSynced} items synced.`);
+          await loadSyncStatus();
+        } else {
+          showMessage('error', `Sync failed: ${result.errors.join(', ')}`);
+        }
       } else {
-        showMessage('error', `Sync failed: ${result.errors.join(', ')}`);
+        showMessage('error', 'Cloud sync is not available - Notion service not configured');
       }
     } catch (error) {
       showMessage('error', `Sync failed: ${error}`);

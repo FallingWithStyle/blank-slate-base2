@@ -1,4 +1,4 @@
-import { SQLiteDatabaseService } from './sqliteDatabase';
+import { BrowserDatabaseService } from './browserDatabase';
 import { NotionService, NotionConfig } from './notionService';
 import { GTDItem, Project, GTDCategory } from '@/types';
 
@@ -39,7 +39,7 @@ export class CloudSyncService {
   private retryDelay = 1000; // 1 second
 
   constructor(
-    private databaseService: SQLiteDatabaseService,
+    private databaseService: BrowserDatabaseService,
     private notionService: NotionService
   ) {}
 

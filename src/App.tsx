@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { SQLiteDatabaseService } from '@/services/sqliteDatabase';
+import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { AIService } from '@/services/aiService';
 import { ReviewService } from '@/services/reviewService';
 import { CloudSyncService } from '@/services/cloudSyncService';
@@ -24,7 +24,7 @@ function App() {
   
   const [databaseService] = useState(() => {
     const dbConfig = configService.getDatabaseConfig();
-    return new SQLiteDatabaseService(dbConfig);
+    return new BrowserDatabaseService(dbConfig);
   });
 
   const [aiService] = useState(() => {
@@ -38,11 +38,17 @@ function App() {
 
   const [notionService] = useState(() => {
     const notionConfig = configService.getNotionConfig();
-    return new NotionService(notionConfig);
+    const syncConfig = configService.getSyncConfig();
+    
+    // Only initialize NotionService if sync is enabled and API key is provided
+    if (syncConfig.enabled && notionConfig.apiKey) {
+      return new NotionService(notionConfig);
+    }
+    return null;
   });
 
   const [cloudSyncService] = useState(() => 
-    new CloudSyncService(databaseService, notionService)
+    notionService ? new CloudSyncService(databaseService, notionService) : null
   );
 
   const [dataExportService] = useState(() => 
@@ -76,8 +82,17 @@ function App() {
 
   const loadSyncStatus = async () => {
     try {
-      const status = await cloudSyncService.getSyncStatus();
-      setSyncStatus(status);
+      if (cloudSyncService) {
+        const status = await cloudSyncService.getSyncStatus();
+        setSyncStatus(status);
+      } else {
+        setSyncStatus({
+          status: 'disabled',
+          lastSync: new Date(),
+          itemsPending: 0,
+          conflicts: 0
+        });
+      }
     } catch (error) {
       console.error('Failed to load sync status:', error);
     }
@@ -116,8 +131,12 @@ function App() {
 
   const handleSyncNow = async () => {
     try {
-      await cloudSyncService.syncToCloud();
-      await loadSyncStatus();
+      if (cloudSyncService) {
+        await cloudSyncService.syncToCloud();
+        await loadSyncStatus();
+      } else {
+        console.warn('Cloud sync is not available - Notion service not configured');
+      }
     } catch (error) {
       console.error('Sync failed:', error);
     }
@@ -125,10 +144,14 @@ function App() {
 
   const handleResolveConflicts = async () => {
     try {
-      const conflicts = await cloudSyncService.detectConflicts();
-      if (conflicts.length > 0) {
-        await cloudSyncService.resolveConflicts(conflicts);
-        await loadSyncStatus();
+      if (cloudSyncService) {
+        const conflicts = await cloudSyncService.detectConflicts();
+        if (conflicts.length > 0) {
+          await cloudSyncService.resolveConflicts(conflicts);
+          await loadSyncStatus();
+        }
+      } else {
+        console.warn('Cloud sync is not available - Notion service not configured');
       }
     } catch (error) {
       console.error('Conflict resolution failed:', error);

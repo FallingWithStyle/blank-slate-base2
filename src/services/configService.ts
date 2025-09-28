@@ -44,34 +44,34 @@ export class ConfigService {
   private loadConfiguration(): AppConfig {
     return {
       database: {
-        path: process.env.VITE_DATABASE_PATH || './database/lucce.db',
-        autoBackup: process.env.VITE_AUTO_BACKUP === 'true' || true,
-        backupInterval: parseInt(process.env.VITE_BACKUP_INTERVAL || '24')
+        path: import.meta.env.VITE_DATABASE_PATH || './database/lucce.db',
+        autoBackup: import.meta.env.VITE_AUTO_BACKUP === 'true' || true,
+        backupInterval: parseInt(import.meta.env.VITE_BACKUP_INTERVAL || '24')
       },
       notion: {
-        apiKey: process.env.VITE_NOTION_API_KEY || '',
-        databaseId: process.env.VITE_NOTION_DATABASE_ID || '',
-        workspaceId: process.env.VITE_NOTION_WORKSPACE_ID || '',
-        gtdDatabaseId: process.env.VITE_NOTION_GTD_DATABASE_ID || undefined,
-        projectsDatabaseId: process.env.VITE_NOTION_PROJECTS_DATABASE_ID || undefined
+        apiKey: import.meta.env.VITE_NOTION_API_KEY || '',
+        databaseId: import.meta.env.VITE_NOTION_DATABASE_ID || '',
+        workspaceId: import.meta.env.VITE_NOTION_WORKSPACE_ID || '',
+        gtdDatabaseId: import.meta.env.VITE_NOTION_GTD_DATABASE_ID || undefined,
+        projectsDatabaseId: import.meta.env.VITE_NOTION_PROJECTS_DATABASE_ID || undefined
       },
       ai: {
-        modelPath: process.env.VITE_AI_MODEL_PATH || './models/llama-3-7B-Q4_K_M.gguf',
-        modelType: process.env.VITE_AI_MODEL_TYPE || 'llama-hub',
-        maxTokens: parseInt(process.env.VITE_AI_MAX_TOKENS || '200'),
-        temperature: parseFloat(process.env.VITE_AI_TEMPERATURE || '0.7'),
-        enabled: process.env.VITE_AI_ENABLED === 'true' || true
+        modelPath: import.meta.env.VITE_AI_MODEL_PATH || './models/llama-3-7B-Q4_K_M.gguf',
+        modelType: import.meta.env.VITE_AI_MODEL_TYPE || 'llama-hub',
+        maxTokens: parseInt(import.meta.env.VITE_AI_MAX_TOKENS || '200'),
+        temperature: parseFloat(import.meta.env.VITE_AI_TEMPERATURE || '0.7'),
+        enabled: import.meta.env.VITE_AI_ENABLED === 'true' || true
       },
       sync: {
-        enabled: process.env.VITE_SYNC_ENABLED === 'true' || false,
-        interval: parseInt(process.env.VITE_SYNC_INTERVAL || '60'),
-        retryAttempts: parseInt(process.env.VITE_SYNC_RETRY_ATTEMPTS || '3'),
-        retryDelay: parseInt(process.env.VITE_SYNC_RETRY_DELAY || '1000')
+        enabled: import.meta.env.VITE_SYNC_ENABLED === 'true' || false,
+        interval: parseInt(import.meta.env.VITE_SYNC_INTERVAL || '60'),
+        retryAttempts: parseInt(import.meta.env.VITE_SYNC_RETRY_ATTEMPTS || '3'),
+        retryDelay: parseInt(import.meta.env.VITE_SYNC_RETRY_DELAY || '1000')
       },
       export: {
-        enabled: process.env.VITE_EXPORT_ENABLED === 'true' || true,
-        maxFileSize: parseInt(process.env.VITE_EXPORT_MAX_FILE_SIZE || '10485760'), // 10MB
-        supportedFormats: (process.env.VITE_EXPORT_FORMATS || 'json,csv,notion').split(',')
+        enabled: import.meta.env.VITE_EXPORT_ENABLED === 'true' || true,
+        maxFileSize: parseInt(import.meta.env.VITE_EXPORT_MAX_FILE_SIZE || '10485760'), // 10MB
+        supportedFormats: (import.meta.env.VITE_EXPORT_FORMATS || 'json,csv,notion').split(',')
       }
     };
   }
