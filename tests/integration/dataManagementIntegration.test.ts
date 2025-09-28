@@ -1,18 +1,24 @@
 // Mock import.meta before importing ConfigService
+const mockImportMeta = {
+  env: {
+    VITE_DATABASE_PATH: './test-database.db',
+    VITE_AI_MODEL_PATH: './test-model.gguf',
+    VITE_NOTION_API_KEY: 'test-api-key',
+    VITE_NOTION_DATABASE_ID: 'test-database-id'
+  }
+};
+
+// Mock the import.meta global
 Object.defineProperty(globalThis, 'import', {
   value: {
-    meta: {
-      env: {
-        VITE_DATABASE_PATH: './test-database.db',
-        VITE_AI_MODEL_PATH: './test-model.gguf',
-        VITE_NOTION_API_KEY: 'test-api-key',
-        VITE_NOTION_DATABASE_ID: 'test-database-id'
-      }
-    }
+    meta: mockImportMeta
   },
   writable: true,
   configurable: true
 });
+
+// Also mock it on the global object
+(globalThis as any).import = { meta: mockImportMeta };
 
 import { SQLiteDatabaseService } from '../../src/services/sqliteDatabase';
 import { CloudSyncService } from '../../src/services/cloudSyncService';

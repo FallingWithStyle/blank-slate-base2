@@ -69,7 +69,7 @@ export class CloudSyncService {
       if (data.gtdItems) {
         for (const item of data.gtdItems) {
           try {
-            const notionId = await this.retryOperation(() => 
+            await this.retryOperation(() => 
               this.notionService.syncItem(item)
             );
             itemsSynced++;
@@ -83,7 +83,7 @@ export class CloudSyncService {
       if (data.projects) {
         for (const project of data.projects) {
           try {
-            const notionId = await this.retryOperation(() => 
+            await this.retryOperation(() => 
               this.notionService.syncProject(project)
             );
             itemsSynced++;

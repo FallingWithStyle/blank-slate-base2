@@ -189,6 +189,9 @@ describe('High Contrast Mode', () => {
       // Wait for theme to be applied
       await screen.findByTestId('test-container');
       
+      // Wait a bit more for the theme to be applied to document
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // High contrast mode should provide maximum contrast
       expect(document.documentElement.className).toContain('theme-highContrast');
     });
@@ -202,6 +205,9 @@ describe('High Contrast Mode', () => {
 
       // Wait for theme to be applied
       await screen.findByTestId('focusable-button');
+      
+      // Wait a bit more for the theme to be applied to document
+      await new Promise(resolve => setTimeout(resolve, 100));
       
       const button = screen.getByTestId('focusable-button');
       button.focus();
