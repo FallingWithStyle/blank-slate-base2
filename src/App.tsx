@@ -1,33 +1,34 @@
 import { useState, useEffect } from 'react';
-import { BrowserDatabaseService } from '@/services/browserDatabase';
+import { SQLiteDatabaseService } from '@/services/sqliteDatabase';
 import { AIService } from '@/services/aiService';
 import { ReviewService } from '@/services/reviewService';
+import { CloudSyncService } from '@/services/cloudSyncService';
+import { DataExportService } from '@/services/dataExportService';
+import { DataMigrationService } from '@/services/dataMigrationService';
+import { DatabaseOptimizer } from '@/services/databaseOptimizer';
+import { NotionService } from '@/services/notionService';
+import { ConfigService } from '@/services/configService';
 import { CaptureInterface } from '@/components/CaptureInterface';
 import { ProcessingInterface } from '@/components/ProcessingInterface';
 import { DailyReviewInterface } from '@/components/DailyReviewInterface';
 import { WeeklyReviewDashboard } from '@/components/WeeklyReviewDashboard';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
+import { DataManagementDashboard } from '@/components/DataManagementDashboard';
+import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import { InboxItem } from '@/types';
 import { AIModelConfig } from '@/types/ai';
 import './App.css';
 
 function App() {
-  const [databaseService] = useState(() => 
-    new BrowserDatabaseService({
-      path: './database/lucce.db',
-      autoBackup: true,
-      backupInterval: 24,
-    })
-  );
+  const [configService] = useState(() => new ConfigService());
+  
+  const [databaseService] = useState(() => {
+    const dbConfig = configService.getDatabaseConfig();
+    return new SQLiteDatabaseService(dbConfig);
+  });
 
   const [aiService] = useState(() => {
-    const aiConfig: AIModelConfig = {
-      modelPath: './models/llama-3-7B-Q4_K_M.gguf',
-      modelType: 'llama-hub',
-      maxTokens: 200,
-      temperature: 0.7,
-      enabled: true
-    };
+    const aiConfig = configService.getAIConfig();
     return new AIService(aiConfig);
   });
 
@@ -35,15 +36,52 @@ function App() {
     new ReviewService(databaseService)
   );
 
+  const [notionService] = useState(() => {
+    const notionConfig = configService.getNotionConfig();
+    return new NotionService(notionConfig);
+  });
+
+  const [cloudSyncService] = useState(() => 
+    new CloudSyncService(databaseService, notionService)
+  );
+
+  const [dataExportService] = useState(() => 
+    new DataExportService(databaseService)
+  );
+
+  const [dataMigrationService] = useState(() => 
+    new DataMigrationService(databaseService)
+  );
+
+  const [databaseOptimizer] = useState(() => 
+    new DatabaseOptimizer(databaseService)
+  );
+
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
   const [unprocessedCount, setUnprocessedCount] = useState(0);
-  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics'>('capture');
+  const [syncStatus, setSyncStatus] = useState<any>({
+    status: 'synced',
+    lastSync: new Date(),
+    itemsPending: 0,
+    conflicts: 0
+  });
+  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management'>('capture');
 
   useEffect(() => {
     loadInboxItems();
     loadUnprocessedCount();
     initializeAI();
+    loadSyncStatus();
   }, []);
+
+  const loadSyncStatus = async () => {
+    try {
+      const status = await cloudSyncService.getSyncStatus();
+      setSyncStatus(status);
+    } catch (error) {
+      console.error('Failed to load sync status:', error);
+    }
+  };
 
   const loadInboxItems = async () => {
     try {
@@ -76,7 +114,26 @@ function App() {
     loadUnprocessedCount(); // Update unprocessed count
   };
 
-  // Removed unused function
+  const handleSyncNow = async () => {
+    try {
+      await cloudSyncService.syncToCloud();
+      await loadSyncStatus();
+    } catch (error) {
+      console.error('Sync failed:', error);
+    }
+  };
+
+  const handleResolveConflicts = async () => {
+    try {
+      const conflicts = await cloudSyncService.detectConflicts();
+      if (conflicts.length > 0) {
+        await cloudSyncService.resolveConflicts(conflicts);
+        await loadSyncStatus();
+      }
+    } catch (error) {
+      console.error('Conflict resolution failed:', error);
+    }
+  };
 
   return (
     <div className="app">
@@ -119,7 +176,20 @@ function App() {
           >
             Analytics
           </button>
+          <button
+            className={currentView === 'data-management' ? 'active' : ''}
+            onClick={() => setCurrentView('data-management')}
+          >
+            Data Management
+          </button>
         </nav>
+        {syncStatus && (
+          <SyncStatusIndicator
+            syncStatus={syncStatus}
+            onSyncNow={handleSyncNow}
+            onResolveConflicts={handleResolveConflicts}
+          />
+        )}
       </header>
 
       <main className="app-main">
@@ -180,6 +250,16 @@ function App() {
         {currentView === 'analytics' && (
           <AnalyticsDashboard
             reviewService={reviewService}
+          />
+        )}
+
+        {currentView === 'data-management' && (
+          <DataManagementDashboard
+            databaseService={databaseService}
+            syncService={cloudSyncService}
+            exportService={dataExportService}
+            migrationService={dataMigrationService}
+            optimizerService={databaseOptimizer}
           />
         )}
       </main>
