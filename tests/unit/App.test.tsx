@@ -2,6 +2,8 @@ import React, { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
+import { ThemeProvider } from '@/design-system/theme/ThemeProvider';
+import { AccessibilityProvider } from '@/design-system/accessibility/AccessibilityProvider';
 
 // Mock the config service
 jest.mock('@/services/configService', () => ({
@@ -24,7 +26,13 @@ jest.mock('@/services/configService', () => ({
       workspaceId: 'test-workspace-id',
       gtdDatabaseId: 'test-gtd-database-id',
       projectsDatabaseId: 'test-projects-database-id'
-    })
+    }),
+    getSyncConfig: jest.fn().mockReturnValue({
+      enabled: false,
+      interval: 30000,
+      autoSync: false
+    }),
+    getUserSettings: jest.fn().mockReturnValue({})
   }))
 }));
 
@@ -158,6 +166,15 @@ jest.mock('@/services/voiceRecognition', () => ({
   })),
 }));
 
+// Test wrapper component
+const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <ThemeProvider>
+    <AccessibilityProvider>
+      {children}
+    </AccessibilityProvider>
+  </ThemeProvider>
+);
+
 describe('App', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -165,7 +182,11 @@ describe('App', () => {
 
   it('renders the main application', async () => {
     await act(async () => {
-      render(<App />);
+      render(
+        <TestWrapper>
+          <App />
+        </TestWrapper>
+      );
     });
     
     expect(screen.getByText('Lucce')).toBeInTheDocument();
@@ -177,7 +198,11 @@ describe('App', () => {
     const user = userEvent.setup();
     
     await act(async () => {
-      render(<App />);
+      render(
+        <TestWrapper>
+          <App />
+        </TestWrapper>
+      );
     });
     
     const inboxButton = screen.getByText('Inbox (0)');
@@ -192,7 +217,11 @@ describe('App', () => {
 
   it('shows capture interface by default', async () => {
     await act(async () => {
-      render(<App />);
+      render(
+        <TestWrapper>
+          <App />
+        </TestWrapper>
+      );
     });
     
     expect(screen.getByText('Capture Your Thoughts')).toBeInTheDocument();

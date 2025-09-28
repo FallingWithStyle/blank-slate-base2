@@ -2,6 +2,16 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { InboxItem, CaptureState } from '@/types';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { VoiceRecognitionService } from '@/services/voiceRecognition';
+import { 
+  Card, 
+  CardHeader, 
+  CardContent, 
+  CardFooter, 
+  Button, 
+  Input, 
+  Text, 
+  Stack 
+} from '@/design-system';
 
 interface CaptureInterfaceProps {
   databaseService: BrowserDatabaseService;
@@ -142,41 +152,43 @@ export const CaptureInterface: React.FC<CaptureInterfaceProps> = ({
   const isListening = voiceService.isListening();
 
   return (
-    <div className="capture-interface">
-      <div className="capture-header">
-        <h2>Capture Your Thoughts</h2>
-        <div className="capture-controls">
-          <button
-            type="button"
+    <Card variant="elevated" className="capture-interface">
+      <CardHeader>
+        <Text as="h2" size="lg" weight="semibold" color="primary">
+          Capture Your Thoughts
+        </Text>
+        <Stack direction="row" spacing="sm">
+          <Button
+            variant={isListening ? 'primary' : 'outline'}
+            size="sm"
             onClick={handleVoiceToggle}
             disabled={!isVoiceSupported}
-            className={`voice-button ${isListening ? 'listening' : ''}`}
             title={isVoiceSupported ? 'Toggle voice input' : 'Voice not supported'}
           >
             {isListening ? '🎤 Listening...' : '🎤 Voice'}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleClear}
             disabled={!state.currentContent}
-            className="clear-button"
             title="Clear content (Cmd+K)"
           >
             Clear
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={handleSave}
             disabled={!state.currentContent.trim()}
-            className="save-button"
             title="Save item (Cmd+Enter)"
           >
             Save
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Stack>
+      </CardHeader>
 
-      <div className="capture-content">
+      <CardContent>
         <textarea
           ref={textareaRef}
           value={state.currentContent}
@@ -185,24 +197,31 @@ export const CaptureInterface: React.FC<CaptureInterfaceProps> = ({
           placeholder="Type your thoughts here... or use voice input"
           className="capture-textarea"
           autoFocus
+          rows={12}
         />
         
         {state.lastSavedAt && (
-          <div className="save-indicator">
+          <Text size="sm" color="secondary" align="right" className="mt-2">
             Last saved: {state.lastSavedAt.toLocaleTimeString()}
-          </div>
+          </Text>
         )}
-      </div>
+      </CardContent>
 
-      <div className="capture-footer">
-        <div className="shortcuts">
-          <span>Cmd+Enter: Save</span>
-          <span>Cmd+K: Clear</span>
-        </div>
-        <div className="auto-save-status">
-          Auto-save: {state.autoSaveEnabled ? 'On' : 'Off'}
-        </div>
-      </div>
-    </div>
+      <CardFooter>
+        <Stack direction="row" justify="space-between" align="center" className="w-full">
+          <Stack direction="row" spacing="md">
+            <Text size="sm" color="secondary">
+              Cmd+Enter: Save
+            </Text>
+            <Text size="sm" color="secondary">
+              Cmd+K: Clear
+            </Text>
+          </Stack>
+          <Text size="sm" color="secondary">
+            Auto-save: {state.autoSaveEnabled ? 'On' : 'Off'}
+          </Text>
+        </Stack>
+      </CardFooter>
+    </Card>
   );
 };

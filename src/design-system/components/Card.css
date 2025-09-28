@@ -1,0 +1,126 @@
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+}
+
+/* Variant styles */
+.card--elevated {
+  box-shadow: var(--shadow-md);
+}
+
+.card--outlined {
+  box-shadow: none;
+  border: 1px solid var(--color-border);
+}
+
+.card--filled {
+  box-shadow: none;
+  background-color: var(--color-surface-secondary);
+}
+
+/* Padding variants */
+.card--padding-xs {
+  padding: var(--spacing-xs);
+}
+
+.card--padding-sm {
+  padding: var(--spacing-sm);
+}
+
+.card--padding-md {
+  padding: var(--spacing-md);
+}
+
+.card--padding-lg {
+  padding: var(--spacing-lg);
+}
+
+.card--padding-xl {
+  padding: var(--spacing-xl);
+}
+
+.card--padding-2xl {
+  padding: var(--spacing-2xl);
+}
+
+.card--padding-3xl {
+  padding: var(--spacing-3xl);
+}
+
+/* Interactive card */
+.card--interactive {
+  cursor: pointer;
+}
+
+.card--interactive:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.card--interactive:focus {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.card--interactive:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Card sections */
+.card__header {
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-md);
+}
+
+.card__content {
+  flex: 1;
+}
+
+.card__footer {
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--spacing-md);
+}
+
+/* Dark theme adjustments */
+@media (prefers-color-scheme: dark) {
+  .card {
+    background-color: var(--color-surface-dark);
+  }
+  
+  .card--filled {
+    background-color: var(--color-surface-secondary-dark);
+  }
+  
+  .card__header,
+  .card__footer {
+    border-color: var(--color-border-dark);
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .card {
+    border: 2px solid var(--color-text);
+  }
+  
+  .card--outlined {
+    border-width: 3px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  
+  .card--interactive:hover {
+    transform: none;
+  }
+}

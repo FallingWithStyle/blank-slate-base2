@@ -19,9 +19,19 @@ import { SettingsInterface } from '@/components/SettingsInterface';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import { InboxItem } from '@/types';
 import { AIModelConfig } from '@/types/ai';
+import { 
+  Container, 
+  Stack, 
+  Button, 
+  Text, 
+  Card, 
+  CardContent,
+  useTheme 
+} from '@/design-system';
 import './App.css';
 
 function App() {
+  const { theme } = useTheme();
   const [configService] = useState(() => new ConfigService());
   
   const [databaseService] = useState(() => {
@@ -183,57 +193,67 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Lucce</h1>
-        <nav className="app-nav">
-          <button
-            className={currentView === 'capture' ? 'active' : ''}
+        <Text as="h1" size="xl" weight="semibold" color="primary">
+          Lucce
+        </Text>
+        <Stack direction="row" spacing="sm" wrap>
+          <Button
+            variant={currentView === 'capture' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('capture')}
           >
             Capture
-          </button>
-          <button
-            className={currentView === 'inbox' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'inbox' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('inbox')}
           >
             Inbox ({inboxItems.length})
-          </button>
-          <button
-            className={currentView === 'processing' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'processing' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('processing')}
           >
             Process ({unprocessedCount})
-          </button>
-          <button
-            className={currentView === 'daily-review' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'daily-review' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('daily-review')}
           >
             Daily Review
-          </button>
-          <button
-            className={currentView === 'weekly-review' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'weekly-review' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('weekly-review')}
           >
             Weekly Review
-          </button>
-          <button
-            className={currentView === 'analytics' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'analytics' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('analytics')}
           >
             Analytics
-          </button>
-          <button
-            className={currentView === 'data-management' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'data-management' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('data-management')}
           >
             Data Management
-          </button>
-          <button
-            className={currentView === 'settings' ? 'active' : ''}
+          </Button>
+          <Button
+            variant={currentView === 'settings' ? 'primary' : 'outline'}
+            size="sm"
             onClick={() => setCurrentView('settings')}
           >
             Settings
-          </button>
-        </nav>
+          </Button>
+        </Stack>
         {syncStatus && (
           <SyncStatusIndicator
             syncStatus={syncStatus}
@@ -244,85 +264,99 @@ function App() {
       </header>
 
       <main className="app-main">
-        {currentView === 'capture' && (
-          <CaptureInterface
-            databaseService={databaseService}
-            onItemCaptured={handleItemCaptured}
-          />
-        )}
+        <Container maxWidth="xl" padding="lg">
+          {currentView === 'capture' && (
+            <CaptureInterface
+              databaseService={databaseService}
+              onItemCaptured={handleItemCaptured}
+            />
+          )}
 
-        {currentView === 'inbox' && (
-          <div className="inbox-view">
-            <h2>Inbox Items</h2>
-            {inboxItems.length === 0 ? (
-              <p className="empty-state">No items in inbox</p>
-            ) : (
-              <div className="inbox-list">
-                {inboxItems.map((item) => (
-                  <div key={item.id} className="inbox-item">
-                    <div className="item-content">{item.content}</div>
-                    <div className="item-meta">
-                      <span className="item-source">{item.source}</span>
-                      <span className="item-date">
-                        {item.createdAt.toLocaleString()}
-                      </span>
-                      {item.aiSuggestions && (
-                        <span className="ai-processed">AI Processed</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+          {currentView === 'inbox' && (
+            <Card variant="elevated" padding="lg">
+              <CardContent>
+                <Text as="h2" size="lg" weight="semibold" color="primary" className="mb-4">
+                  Inbox Items
+                </Text>
+                {inboxItems.length === 0 ? (
+                  <Text color="secondary" align="center" className="py-8">
+                    No items in inbox
+                  </Text>
+                ) : (
+                  <Stack spacing="md">
+                    {inboxItems.map((item) => (
+                      <Card key={item.id} variant="outlined" padding="md">
+                        <CardContent>
+                          <Text className="mb-2">{item.content}</Text>
+                          <Stack direction="row" justify="space-between" align="center">
+                            <Text size="sm" color="secondary" weight="medium">
+                              {item.source}
+                            </Text>
+                            <Text size="sm" color="secondary">
+                              {item.createdAt.toLocaleString()}
+                            </Text>
+                            {item.aiSuggestions && (
+                              <Text size="sm" color="success" weight="medium">
+                                AI Processed
+                              </Text>
+                            )}
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </Stack>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
-        {currentView === 'processing' && (
-          <ProcessingInterface
-            databaseService={databaseService}
-            aiService={aiService}
-          />
-        )}
+          {currentView === 'processing' && (
+            <ProcessingInterface
+              databaseService={databaseService}
+              aiService={aiService}
+            />
+          )}
 
-        {currentView === 'daily-review' && (
-          <DailyReviewInterface
-            databaseService={databaseService}
-            reviewService={reviewService}
-          />
-        )}
+          {currentView === 'daily-review' && (
+            <DailyReviewInterface
+              databaseService={databaseService}
+              reviewService={reviewService}
+            />
+          )}
 
-        {currentView === 'weekly-review' && (
-          <WeeklyReviewDashboard
-            databaseService={databaseService}
-            reviewService={reviewService}
-          />
-        )}
+          {currentView === 'weekly-review' && (
+            <WeeklyReviewDashboard
+              databaseService={databaseService}
+              reviewService={reviewService}
+            />
+          )}
 
-        {currentView === 'analytics' && (
-          <AnalyticsDashboard
-            reviewService={reviewService}
-          />
-        )}
+          {currentView === 'analytics' && (
+            <AnalyticsDashboard
+              reviewService={reviewService}
+            />
+          )}
 
-        {currentView === 'data-management' && (
-          <DataManagementDashboard
-            databaseService={databaseService}
-            syncService={cloudSyncService}
-            exportService={dataExportService}
-            migrationService={dataMigrationService}
-            optimizerService={databaseOptimizer}
-          />
-        )}
+          {currentView === 'data-management' && (
+            <DataManagementDashboard
+              databaseService={databaseService}
+              syncService={cloudSyncService}
+              exportService={dataExportService}
+              migrationService={dataMigrationService}
+              optimizerService={databaseOptimizer}
+            />
+          )}
 
-        {currentView === 'settings' && (
-          <SettingsInterface
-            userSettingsService={userSettingsService}
-            onSettingsChange={() => {
-              // Reload services with new settings
-              loadSyncStatus();
-            }}
-          />
-        )}
+          {currentView === 'settings' && (
+            <SettingsInterface
+              userSettingsService={userSettingsService}
+              onSettingsChange={() => {
+                // Reload services with new settings
+                loadSyncStatus();
+              }}
+            />
+          )}
+        </Container>
       </main>
     </div>
   );
