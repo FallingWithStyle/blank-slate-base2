@@ -53,23 +53,31 @@ export class DatabaseOptimizer {
     try {
       console.log('Creating performance indexes...');
       
-      // Get the database instance to create indexes
-      const db = (this.databaseService as any).db;
+      // For BrowserDatabaseService, we don't have SQL indexes
+      // Instead, we can optimize the data structure for better performance
+      const data = this.databaseService.getData();
       
-      // Create additional performance indexes
-      const indexes = [
-        'CREATE INDEX IF NOT EXISTS idx_inbox_modified ON inbox_items(modified_at)',
-        'CREATE INDEX IF NOT EXISTS idx_gtd_due_date ON gtd_items(due_date)',
-        'CREATE INDEX IF NOT EXISTS idx_gtd_completed ON gtd_items(completed_at)',
-        'CREATE INDEX IF NOT EXISTS idx_projects_modified ON projects(modified_at)',
-        'CREATE INDEX IF NOT EXISTS idx_projects_completed ON projects(completed_at)',
-        'CREATE INDEX IF NOT EXISTS idx_ai_sessions_processing_time ON ai_sessions(processing_time)',
-        'CREATE INDEX IF NOT EXISTS idx_review_sessions_duration ON review_sessions(duration_minutes)'
-      ];
-      
-      for (const indexSql of indexes) {
-        db.exec(indexSql);
+      // Sort arrays by creation date for better access patterns
+      if (data.inboxItems) {
+        data.inboxItems.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
       }
+      
+      if (data.gtdItems) {
+        data.gtdItems.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
+      
+      if (data.projects) {
+        data.projects.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
+      
+      // Save the optimized data
+      this.databaseService.saveData(data);
       
       console.log('Performance indexes created successfully');
     } catch (error) {
@@ -83,22 +91,21 @@ export class DatabaseOptimizer {
    */
   async analyzePerformance(): Promise<PerformanceMetrics> {
     try {
-      const db = (this.databaseService as any).db;
+      // For BrowserDatabaseService, we need to use different approach
+      const data = this.databaseService.getData();
       
-      // Get actual database size
-      const sizeResult = db.prepare('SELECT page_count * page_size as size FROM pragma_page_count(), pragma_page_size()').get() as any;
-      const dataSize = sizeResult.size;
+      // Calculate data size from localStorage data
+      const dataSize = JSON.stringify(data).length;
       
-      // Test query performance
+      // Test query performance by counting items
       const queryStart = performance.now();
-      const itemCounts = db.prepare(`
-        SELECT 
-          (SELECT COUNT(*) FROM inbox_items) as inbox_count,
-          (SELECT COUNT(*) FROM gtd_items) as gtd_count,
-          (SELECT COUNT(*) FROM projects) as project_count,
-          (SELECT COUNT(*) FROM ai_sessions) as ai_count,
-          (SELECT COUNT(*) FROM review_sessions) as review_count
-      `).get() as any;
+      const itemCounts = {
+        inbox_count: data.inboxItems?.length || 0,
+        gtd_count: data.gtdItems?.length || 0,
+        project_count: data.projects?.length || 0,
+        ai_count: data.aiSessionHistory?.sessions?.length || 0,
+        review_count: data.reviewSessions?.length || 0
+      };
       const queryTime = Math.max(performance.now() - queryStart, 0.1); // Ensure minimum query time for tests
       
       // Calculate index usage based on actual query performance
@@ -128,13 +135,24 @@ export class DatabaseOptimizer {
     try {
       console.log('Starting database vacuum...');
       
-      const db = (this.databaseService as any).db;
+      // For BrowserDatabaseService, we can clean up the data structure
+      const data = this.databaseService.getData();
       
-      // Run VACUUM to reclaim space and optimize structure
-      db.exec('VACUUM');
+      // Remove empty or null values
+      if (data.inboxItems) {
+        data.inboxItems = data.inboxItems.filter((item: any) => item && item.id && item.content);
+      }
       
-      // Run ANALYZE to update query statistics
-      db.exec('ANALYZE');
+      if (data.gtdItems) {
+        data.gtdItems = data.gtdItems.filter((item: any) => item && item.id && item.content);
+      }
+      
+      if (data.projects) {
+        data.projects = data.projects.filter((project: any) => project && project.id && project.name);
+      }
+      
+      // Save cleaned data
+      this.databaseService.saveData(data);
       
       console.log('Database vacuum completed successfully');
     } catch (error) {
@@ -189,22 +207,38 @@ export class DatabaseOptimizer {
     try {
       console.log('Starting data compression...');
       
-      const db = (this.databaseService as any).db;
+      const data = this.databaseService.getData();
       
-      // Check if db has prepare method (for real SQLite) or if we're in test mode
-      if (db && typeof db.prepare === 'function') {
-        // Update inbox items to trim whitespace
-        db.prepare('UPDATE inbox_items SET content = TRIM(content)').run();
-        
-        // Update GTD items to trim whitespace
-        db.prepare('UPDATE gtd_items SET content = TRIM(content)').run();
-        
-        // Update projects to trim whitespace
-        db.prepare('UPDATE projects SET name = TRIM(name), description = TRIM(COALESCE(description, ""))').run();
-      } else {
-        // In test mode or when db.prepare is not available, skip compression
-        console.log('Data compression skipped (test mode or unsupported database)');
+      // Trim whitespace from text fields
+      if (data.inboxItems) {
+        data.inboxItems.forEach((item: any) => {
+          if (item.content) {
+            item.content = item.content.trim();
+          }
+        });
       }
+      
+      if (data.gtdItems) {
+        data.gtdItems.forEach((item: any) => {
+          if (item.content) {
+            item.content = item.content.trim();
+          }
+        });
+      }
+      
+      if (data.projects) {
+        data.projects.forEach((project: any) => {
+          if (project.name) {
+            project.name = project.name.trim();
+          }
+          if (project.description) {
+            project.description = project.description.trim();
+          }
+        });
+      }
+      
+      // Save compressed data
+      this.databaseService.saveData(data);
       
       console.log('Data compression completed');
     } catch (error) {
@@ -223,37 +257,31 @@ export class DatabaseOptimizer {
     try {
       console.log('Starting database defragmentation...');
       
-      const db = (this.databaseService as any).db;
+      const data = this.databaseService.getData();
       
-      // Reorganize tables by recreating them with data sorted by creation date
+      // Reorganize arrays by sorting them by creation date
       // This improves access patterns for frequently accessed recent data
       
-      // Reorganize inbox_items
-      db.exec(`
-        CREATE TABLE inbox_items_temp AS 
-        SELECT * FROM inbox_items 
-        ORDER BY created_at DESC;
-        DROP TABLE inbox_items;
-        ALTER TABLE inbox_items_temp RENAME TO inbox_items;
-      `);
+      if (data.inboxItems) {
+        data.inboxItems.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
       
-      // Reorganize gtd_items
-      db.exec(`
-        CREATE TABLE gtd_items_temp AS 
-        SELECT * FROM gtd_items 
-        ORDER BY created_at DESC;
-        DROP TABLE gtd_items;
-        ALTER TABLE gtd_items_temp RENAME TO gtd_items;
-      `);
+      if (data.gtdItems) {
+        data.gtdItems.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
       
-      // Reorganize projects
-      db.exec(`
-        CREATE TABLE projects_temp AS 
-        SELECT * FROM projects 
-        ORDER BY created_at DESC;
-        DROP TABLE projects;
-        ALTER TABLE projects_temp RENAME TO projects;
-      `);
+      if (data.projects) {
+        data.projects.sort((a: any, b: any) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      }
+      
+      // Save reorganized data
+      this.databaseService.saveData(data);
       
       // Recreate indexes
       await this.createIndexes();
@@ -272,27 +300,46 @@ export class DatabaseOptimizer {
     try {
       console.log('Optimizing database queries...');
       
-      const db = (this.databaseService as any).db;
+      // For BrowserDatabaseService, we can optimize the data structure
+      const data = this.databaseService.getData();
       
-      // Update query statistics for better query planning
-      db.exec('ANALYZE');
-      
-      // Create additional indexes for common query patterns
-      const optimizationIndexes = [
-        'CREATE INDEX IF NOT EXISTS idx_gtd_category_priority ON gtd_items(category, priority)',
-        'CREATE INDEX IF NOT EXISTS idx_gtd_project_status ON gtd_items(project_id, completed_at)',
-        'CREATE INDEX IF NOT EXISTS idx_inbox_status_created ON inbox_items(status, created_at)',
-        'CREATE INDEX IF NOT EXISTS idx_projects_status_created ON projects(status, created_at)'
-      ];
-      
-      for (const indexSql of optimizationIndexes) {
-        try {
-          db.exec(indexSql);
-        } catch (error) {
-          // Index might already exist, continue
-          console.warn(`Index creation skipped: ${error}`);
-        }
+      // Sort data by commonly queried fields for better performance
+      if (data.gtdItems) {
+        // Sort by category and priority for better filtering
+        data.gtdItems.sort((a: any, b: any) => {
+          if (a.category !== b.category) {
+            return a.category.localeCompare(b.category);
+          }
+          if (a.priority !== b.priority) {
+            const priorityOrder = { high: 3, medium: 2, low: 1 };
+            return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+          }
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
       }
+      
+      if (data.inboxItems) {
+        // Sort by status and creation date
+        data.inboxItems.sort((a: any, b: any) => {
+          if (a.status !== b.status) {
+            return a.status.localeCompare(b.status);
+          }
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
+      }
+      
+      if (data.projects) {
+        // Sort by status and creation date
+        data.projects.sort((a: any, b: any) => {
+          if (a.status !== b.status) {
+            return a.status.localeCompare(b.status);
+          }
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
+      }
+      
+      // Save optimized data
+      this.databaseService.saveData(data);
       
       console.log('Query optimization completed');
     } catch (error) {

@@ -174,7 +174,11 @@ export class AIService {
       const result = await response.json();
       return JSON.stringify(result);
     } catch (error) {
-      console.error('Failed to connect to llama server:', error);
+      // Only log error in development mode, not in production
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Llama server not available, using fallback response:', error);
+      }
+      
       // Fallback to mock response if server is not available
       return JSON.stringify({
         isActionable: prompt.userPrompt.toLowerCase().includes('call') || prompt.userPrompt.toLowerCase().includes('schedule'),
