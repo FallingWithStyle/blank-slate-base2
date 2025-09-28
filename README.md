@@ -6,6 +6,24 @@ Lucce is an AI-powered productivity assistant built to help users implement the 
 
 The app follows core GTD principles: Capture Everything, Clarify, Organize, Reflect, and Engage, with AI assistance that enhances rather than replaces user decision-making.
 
+## 📚 Documentation
+
+This project's documentation is organized in the `docs/` folder:
+
+- **[Project Documentation](docs/project/)** - Core project files
+  - [PRD](docs/project/prd.md) - Product Requirements Document
+  - [Task List](docs/project/task-list.md) - Development tasks and progress
+
+- **[Strategy & Planning](docs/strategy/)** - Strategic documents
+  - [GTD Strategy](docs/strategy/GTD%20Strategy.md) - Getting Things Done methodology
+  - [Pronunciation & Voice Identity](docs/strategy/Pronunciation%20%26%20Voice%20Identity.md) - Voice strategy
+
+- **[Reports](docs/reports/)** - EPIC reports and validation documents
+  - Various EPIC completion and QA reports
+
+- **[Technical Documentation](docs/technical/)** - Technical guides
+  - [NPM Commands](docs/technical/NPM_COMMANDS.md) - Development commands
+
 ## Features
 
 ### MVP Features
@@ -74,10 +92,14 @@ All AI suggestions require user confirmation before implementation.
   ├── models/                # LLaMA model files
   ├── database/              # SQLite database files
   ├── docs/                  # Documentation
+  │   ├── project/           # Project documentation
+  │   │   ├── prd.md         # Product Requirements Document
+  │   │   └── task-list.md   # Task list and progress tracking
+  │   ├── strategy/          # Strategy and planning documents
+  │   ├── reports/           # EPIC reports and validation docs
+  │   └── technical/         # Technical documentation
   ├── tests/                 # Unit and integration tests
-  ├── README.md              # Project overview (this file)
-  ├── prd.md                 # Product Requirements Document
-  └── task-list.md           # Task list and progress tracking
+  └── README.md              # Project overview (this file)
 ```
 
 ## Technical Architecture
