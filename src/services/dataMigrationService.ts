@@ -38,6 +38,10 @@ export class DataMigrationService {
     this.loadMigrationHistory();
   }
 
+  get version(): string {
+    return this.currentVersion;
+  }
+
   /**
    * Migrate from localStorage to SQLite
    */
