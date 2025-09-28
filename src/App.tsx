@@ -10,10 +10,10 @@ import { NotionService } from '@/services/notionService';
 import { ConfigService } from '@/services/configService';
 import { UserSettingsService } from '@/services/userSettingsService';
 import { CaptureInterface } from '@/components/CaptureInterface';
-import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
+import { SyncStatusIndicator } from '@/components/MobileOptimizedSyncStatus';
 
 // Lazy load heavy components
-const ProcessingInterface = lazy(() => import('@/components/ProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
+const ProcessingInterface = lazy(() => import('@/components/MobileOptimizedProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
 const DailyReviewInterface = lazy(() => import('@/components/DailyReviewInterface').then(module => ({ default: module.DailyReviewInterface })));
 const WeeklyReviewDashboard = lazy(() => import('@/components/WeeklyReviewDashboard').then(module => ({ default: module.WeeklyReviewDashboard })));
 const AnalyticsDashboard = lazy(() => import('@/components/AnalyticsDashboard').then(module => ({ default: module.AnalyticsDashboard })));
@@ -93,6 +93,7 @@ function App() {
     conflicts: 0
   });
   const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management' | 'settings'>('capture');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     loadInboxItems();
@@ -196,80 +197,190 @@ function App() {
   };
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <Text as="h1" size="xl" weight="semibold" color="primary">
-          Lucce
-        </Text>
-        <Stack direction="row" spacing="sm" wrap>
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Mobile-first header */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="flex h-14 items-center justify-between px-4 lg:px-6">
+          <Text as="h1" size="xl" weight="semibold" color="primary" className="text-xl font-bold">
+            Lucce
+          </Text>
+          
+          {/* Desktop navigation */}
+          <nav className="hidden lg:flex items-center space-x-2">
+            <Button
+              variant={currentView === 'capture' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('capture')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Capture
+            </Button>
+            <Button
+              variant={currentView === 'inbox' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('inbox')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Inbox ({inboxItems.length})
+            </Button>
+            <Button
+              variant={currentView === 'processing' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('processing')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Process ({unprocessedCount})
+            </Button>
+            <Button
+              variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('daily-review')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Daily Review
+            </Button>
+            <Button
+              variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('weekly-review')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Weekly Review
+            </Button>
+            <Button
+              variant={currentView === 'analytics' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('analytics')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Analytics
+            </Button>
+            <Button
+              variant={currentView === 'data-management' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('data-management')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Data
+            </Button>
+            <Button
+              variant={currentView === 'settings' ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setCurrentView('settings')}
+              className="transition-all duration-200 hover:scale-105"
+            >
+              Settings
+            </Button>
+          </nav>
+
+          {/* Mobile menu button */}
           <Button
-            variant={currentView === 'capture' ? 'primary' : 'secondary'}
+            variant="secondary"
             size="sm"
-            onClick={() => setCurrentView('capture')}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden"
+            aria-label="Toggle menu"
           >
-            Capture
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </Button>
-          <Button
-            variant={currentView === 'inbox' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('inbox')}
-          >
-            Inbox ({inboxItems.length})
-          </Button>
-          <Button
-            variant={currentView === 'processing' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('processing')}
-          >
-            Process ({unprocessedCount})
-          </Button>
-          <Button
-            variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('daily-review')}
-          >
-            Daily Review
-          </Button>
-          <Button
-            variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('weekly-review')}
-          >
-            Weekly Review
-          </Button>
-          <Button
-            variant={currentView === 'analytics' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('analytics')}
-          >
-            Analytics
-          </Button>
-          <Button
-            variant={currentView === 'data-management' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('data-management')}
-          >
-            Data Management
-          </Button>
-          <Button
-            variant={currentView === 'settings' ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => setCurrentView('settings')}
-          >
-            Settings
-          </Button>
-        </Stack>
-        {syncStatus && (
+        </div>
+
+        {/* Mobile navigation */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-border bg-background animate-slide-down">
+            <nav className="grid grid-cols-2 gap-1 p-4">
+              <Button
+                variant={currentView === 'capture' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('capture'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">📝</span>
+                Capture
+              </Button>
+              <Button
+                variant={currentView === 'inbox' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('inbox'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">📥</span>
+                Inbox ({inboxItems.length})
+              </Button>
+              <Button
+                variant={currentView === 'processing' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('processing'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">⚡</span>
+                Process ({unprocessedCount})
+              </Button>
+              <Button
+                variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('daily-review'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">📋</span>
+                Daily Review
+              </Button>
+              <Button
+                variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('weekly-review'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">📊</span>
+                Weekly Review
+              </Button>
+              <Button
+                variant={currentView === 'analytics' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('analytics'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">📈</span>
+                Analytics
+              </Button>
+              <Button
+                variant={currentView === 'data-management' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('data-management'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">💾</span>
+                Data
+              </Button>
+              <Button
+                variant={currentView === 'settings' ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => { setCurrentView('settings'); setMobileMenuOpen(false); }}
+                className="justify-start transition-all duration-200 active:scale-95"
+              >
+                <span className="mr-2">⚙️</span>
+                Settings
+              </Button>
+            </nav>
+          </div>
+        )}
+      </header>
+
+      {/* Sync status indicator - only show on desktop */}
+      {syncStatus && (
+        <div className="hidden lg:block px-4 lg:px-6 py-2 border-b border-border bg-muted/30">
           <SyncStatusIndicator
             syncStatus={syncStatus}
             onSyncNow={handleSyncNow}
             onResolveConflicts={handleResolveConflicts}
           />
-        )}
-      </header>
+        </div>
+      )}
 
-      <main className="app-main">
-        <Container maxWidth="xl" padding="lg">
+      <main className="flex-1 px-4 lg:px-6 py-6">
+        <div className="mx-auto max-w-7xl animate-fade-in">
           {currentView === 'capture' && (
             <CaptureInterface
               databaseService={databaseService}
@@ -278,38 +389,51 @@ function App() {
           )}
 
           {currentView === 'inbox' && (
-            <Card variant="elevated" padding="lg">
-              <CardContent>
-                <Text as="h2" size="lg" weight="semibold" color="primary" className="mb-4">
+            <Card variant="elevated" className="w-full max-w-4xl mx-auto">
+              <CardHeader className="border-b border-border">
+                <Text as="h2" size="lg" weight="semibold" color="primary" className="text-2xl">
                   Inbox Items
                 </Text>
+              </CardHeader>
+              <CardContent className="p-0">
                 {inboxItems.length === 0 ? (
-                  <Text color="secondary" align="center" className="py-8">
-                    No items in inbox
-                  </Text>
+                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+                    <div className="w-16 h-16 mb-4 rounded-full bg-muted/50 flex items-center justify-center">
+                      <span className="text-2xl">📥</span>
+                    </div>
+                    <Text color="secondary" className="text-lg mb-2">
+                      No items in inbox
+                    </Text>
+                    <Text size="sm" color="secondary" className="text-muted-foreground">
+                      Captured items will appear here
+                    </Text>
+                  </div>
                 ) : (
-                  <Stack spacing="md">
-                    {inboxItems.map((item) => (
-                      <Card key={item.id} variant="outlined" padding="md">
-                        <CardContent>
-                          <Text className="mb-2">{item.content}</Text>
-                          <Stack direction="row" justify="space-between" align="center">
-                            <Text size="sm" color="secondary" weight="medium">
-                              {item.source}
-                            </Text>
-                            <Text size="sm" color="secondary">
+                  <div className="divide-y divide-border">
+                    {inboxItems.map((item, index) => (
+                      <div key={item.id} className="p-4 hover:bg-muted/50 transition-colors duration-200">
+                        <div className="flex flex-col gap-3">
+                          <Text className="text-foreground leading-relaxed">{item.content}</Text>
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                                {item.source}
+                              </span>
+                              {item.aiSuggestions && (
+                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                                  AI Processed
+                                </span>
+                              )}
+                            </div>
+                            <Text size="sm" color="secondary" className="text-muted-foreground">
                               {item.createdAt.toLocaleString()}
                             </Text>
-                            {item.aiSuggestions && (
-                              <Text size="sm" color="success" weight="medium">
-                                AI Processed
-                              </Text>
-                            )}
-                          </Stack>
-                        </CardContent>
-                      </Card>
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </Stack>
+                  </div>
                 )}
               </CardContent>
             </Card>
@@ -317,8 +441,11 @@ function App() {
 
           {currentView === 'processing' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading processing interface...</Text>
+              <div className="flex items-center justify-center py-16">
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                  <Text color="secondary">Loading processing interface...</Text>
+                </div>
               </div>
             }>
               <ProcessingInterface
@@ -397,7 +524,7 @@ function App() {
               />
             </Suspense>
           )}
-        </Container>
+        </div>
       </main>
     </div>
   );
