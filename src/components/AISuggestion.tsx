@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AISuggestions, GTDCategory } from '@/types';
+import './AISuggestion.css';
 
 interface AISuggestionProps {
   suggestions: AISuggestions;
@@ -48,24 +49,27 @@ export const AISuggestion: React.FC<AISuggestionProps> = ({
   };
 
   return (
-    <div className="ai-suggestion">
+    <div className="ai-suggestion-container">
       <div className="suggestion-header">
-        <h3>AI Suggestions</h3>
+        <h4 className="suggestion-title">AI Suggestions</h4>
         <div className={`confidence-badge ${getConfidenceColor(suggestions.confidence)}`}>
+          <span className="confidence-icon">🤖</span>
+          <span className="confidence-text">
           {Math.round(suggestions.confidence * 100)}% confidence
+          </span>
         </div>
       </div>
 
       <div className="suggestion-content">
-        <div className="suggestion-item">
-          <label>Actionable:</label>
-          <span className={suggestions.isActionable ? 'actionable' : 'not-actionable'}>
+        <div className="suggestion-field">
+          <span className="field-label">Actionable:</span>
+          <span className={`actionable-badge ${suggestions.isActionable ? 'actionable' : 'not-actionable'}`}>
             {suggestions.isActionable ? 'Yes' : 'No'}
           </span>
         </div>
 
-        <div className="suggestion-item">
-          <label>Category:</label>
+        <div className="suggestion-field">
+          <span className="field-label">Category:</span>
           {isEditing ? (
             <select
               value={editedSuggestions.suggestedCategory}
@@ -73,6 +77,7 @@ export const AISuggestion: React.FC<AISuggestionProps> = ({
                 ...editedSuggestions,
                 suggestedCategory: e.target.value as GTDCategory
               })}
+              className="field-select"
             >
               <option value="next-actions">Next Actions</option>
               <option value="waiting-for">Waiting For</option>
@@ -80,13 +85,13 @@ export const AISuggestion: React.FC<AISuggestionProps> = ({
               <option value="reference">Reference</option>
             </select>
           ) : (
-            <span>{getCategoryLabel(suggestions.suggestedCategory)}</span>
+            <span className="field-value">{getCategoryLabel(suggestions.suggestedCategory)}</span>
           )}
         </div>
 
         {suggestions.suggestedNextAction && (
-          <div className="suggestion-item">
-            <label>Next Action:</label>
+          <div className="suggestion-field">
+            <span className="field-label">Next Action:</span>
             {isEditing ? (
               <textarea
                 value={editedSuggestions.suggestedNextAction}
@@ -95,43 +100,59 @@ export const AISuggestion: React.FC<AISuggestionProps> = ({
                   suggestedNextAction: e.target.value
                 })}
                 rows={3}
+                className="field-textarea"
               />
             ) : (
-              <span>{suggestions.suggestedNextAction}</span>
+              <span className="field-value">{suggestions.suggestedNextAction}</span>
             )}
           </div>
         )}
 
         {suggestions.reasoning && (
-          <div className="suggestion-item">
-            <label>Reasoning:</label>
-            <p className="reasoning">{suggestions.reasoning}</p>
+          <div className="suggestion-field">
+            <span className="field-label">Reasoning:</span>
+            <p className="reasoning-text">{suggestions.reasoning}</p>
           </div>
         )}
       </div>
 
       <div className="suggestion-actions">
         {isEditing ? (
-          <>
-            <button onClick={handleSaveEdit} className="save-button">
+          <div className="edit-actions">
+            <button onClick={handleSaveEdit} className="action-button save">
+              <span className="action-icon">💾</span>
+              <span className="action-label">
               Save Changes
+              </span>
             </button>
-            <button onClick={handleCancelEdit} className="cancel-button">
+            <button onClick={handleCancelEdit} className="action-button cancel">
+              <span className="action-icon">✕</span>
+              <span className="action-label">
               Cancel
+              </span>
             </button>
-          </>
+          </div>
         ) : (
-          <>
-            <button onClick={() => onAccept(suggestions)} className="accept-button">
+          <div className="view-actions">
+            <button onClick={() => onAccept(suggestions)} className="action-button accept">
+              <span className="action-icon">✅</span>
+              <span className="action-label">
               Accept
+              </span>
             </button>
-            <button onClick={handleEdit} className="edit-button">
+            <button onClick={handleEdit} className="action-button edit">
+              <span className="action-icon">✏️</span>
+              <span className="action-label">
               Edit
+              </span>
             </button>
-            <button onClick={onReject} className="reject-button">
+            <button onClick={onReject} className="action-button reject">
+              <span className="action-icon">❌</span>
+              <span className="action-label">
               Reject
+              </span>
             </button>
-          </>
+          </div>
         )}
       </div>
     </div>

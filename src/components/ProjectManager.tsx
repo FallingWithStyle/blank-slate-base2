@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Project, GTDItem } from '../types';
 import { BrowserDatabaseService } from '../services/browserDatabase';
+import './ProjectManager.css';
 
 interface ProjectManagerProps {
   databaseService?: BrowserDatabaseService;
@@ -132,23 +133,24 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
 
   if (viewMode === 'create' || viewMode === 'edit') {
     return (
-      <div className="w-full max-w-4xl mx-auto p-6">
-        <div className="mb-6">
+      <div className="project-form-container">
+        <div className="form-header">
           <button
             onClick={() => setViewMode('list')}
-            className="text-blue-600 hover:text-blue-800 mb-4"
+            className="back-button"
           >
-            ← Back to Projects
+            <span className="back-icon">←</span>
+            <span className="back-label">Back to Projects</span>
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="form-title">
             {viewMode === 'create' ? 'Create New Project' : 'Edit Project'}
           </h1>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div className="form-content">
+          <form onSubmit={handleSubmit} className="project-form">
+            <div className="form-field">
+              <label className="field-label">
                 Project Name
               </label>
               <input
@@ -156,32 +158,32 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Project name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field-input"
                 required
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="form-field">
+              <label className="field-label">
                 Description
               </label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Project description"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field-textarea"
                 rows={4}
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="form-field">
+              <label className="field-label">
                 Status
               </label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as 'active' | 'on-hold' | 'completed' })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field-select"
               >
                 <option value="active">Active</option>
                 <option value="on-hold">On Hold</option>
@@ -189,18 +191,11 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
               </select>
             </div>
 
-            <div className="flex space-x-4">
-              <button
-                type="submit"
-                className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
+            <div className="form-actions">
+              <button type="submit" className="form-button primary">
                 Save Project
               </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className="bg-gray-300 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
-              >
+              <button type="button" onClick={() => setViewMode('list')} className="form-button secondary">
                 Cancel
               </button>
             </div>
@@ -212,122 +207,204 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
 
   if (viewMode === 'detail' && selectedProject) {
     return (
-      <div className="w-full max-w-6xl mx-auto p-6">
-        <div className="mb-6">
+      <div className="project-detail-container">
+        <div className="detail-header">
           <button
             onClick={() => setViewMode('list')}
-            className="text-blue-600 hover:text-blue-800 mb-4"
+            className="back-button"
           >
-            ← Back to Projects
+            <span className="back-icon">←</span>
+            <span className="back-label">Back to Projects</span>
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Project Details</h1>
+          <h1 className="detail-title">Project Details</h1>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Project Info */}
-          <div className="lg:col-span-1">
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                {selectedProject.name}
-              </h2>
-              
-              <div className="space-y-4">
-                <div>
-                  <span className="text-sm font-medium text-gray-500">Status</span>
-                  <div className="mt-1">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedProject.status)}`}>
-                      {selectedProject.status}
-                    </span>
-                  </div>
+        <div className="detail-content">
+          <div className="project-info-card">
+            <div className="project-header">
+              <h2 className="project-name">{selectedProject.name}</h2>
+              <span className={`status-badge status-${selectedProject.status}`}>
+                {selectedProject.status}
+              </span>
+            </div>
+            
+            <div className="project-details">
+              {selectedProject.description && (
+                <div className="detail-item">
+                  <span className="detail-label">Description</span>
+                  <p className="detail-value">{selectedProject.description}</p>
                 </div>
+              )}
 
-                {selectedProject.description && (
-                  <div>
-                    <span className="text-sm font-medium text-gray-500">Description</span>
-                    <p className="mt-1 text-sm text-gray-900">{selectedProject.description}</p>
-                  </div>
-                )}
-
-                <div>
-                  <span className="text-sm font-medium text-gray-500">Created</span>
-                  <p className="mt-1 text-sm text-gray-900">
-                    {selectedProject.createdAt.toLocaleDateString()}
-                  </p>
-                </div>
-
-                <div>
-                  <span className="text-sm font-medium text-gray-500">Last Modified</span>
-                  <p className="mt-1 text-sm text-gray-900">
-                    {selectedProject.modifiedAt.toLocaleDateString()}
-                  </p>
-                </div>
+              <div className="detail-item">
+                <span className="detail-label">Created</span>
+                <span className="detail-value">
+                  {selectedProject.createdAt.toLocaleDateString()}
+                </span>
               </div>
 
-              <div className="mt-6 flex space-x-3">
-                <button
-                  onClick={() => handleEditProject(selectedProject)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDeleteProject(selectedProject)}
-                  className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
-                >
-                  Delete
-                </button>
+              <div className="detail-item">
+                <span className="detail-label">Last Modified</span>
+                <span className="detail-value">
+                  {selectedProject.modifiedAt.toLocaleDateString()}
+                </span>
               </div>
             </div>
-          </div>
 
-          {/* Project Actions */}
-          <div className="lg:col-span-2">
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <div className="project-actions">
+              <button
+                onClick={() => handleEditProject(selectedProject)}
+                className="project-action-button edit"
+              >
+                Edit Project
+              </button>
+              <button
+                onClick={() => handleDeleteProject(selectedProject)}
+                className="project-action-button delete"
+              >
+                Delete Project
+              </button>
+
+          <div className="project-actions-card">
+            <div className="actions-header">
+              <h3 className="actions-title">
                 Project Actions ({projectActions.length})
               </h3>
+            </div>
 
+            <div className="actions-content">
               {projectActions.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">
-                  No actions associated with this project yet.
-                </p>
+                <div className="empty-state">
+                  <div className="empty-icon">📋</div>
+                  <h4 className="empty-title">No actions yet</h4>
+                  <p className="empty-description">Actions associated with this project will appear here</p>
+                </div>
               ) : (
-                <div className="space-y-3">
+                <div className="action-list">
                   {projectActions.map((action) => (
-                    <div
-                      key={action.id}
-                      className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50"
-                    >
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <p className="text-gray-900 mb-2">{action.content}</p>
+                    <div key={action.id} className="action-item">
+                      <div className="action-content">
+                        <p className="action-text">{action.content}</p>
+                        
+                        <div className="action-tags">
+                          <span className={`priority-tag priority-${action.priority}`}>
+                            {action.priority}
+                          </span>
                           
-                          <div className="flex flex-wrap gap-2">
-                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(action.priority)}`}>
-                              {action.priority}
-                            </span>
-                            
-                            <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
-                              {action.category}
-                            </span>
+                          <span className="category-tag">
+                            {action.category}
+                          </span>
 
-                            {action.context?.map((ctx, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full"
-                              >
-                                {ctx}
-                              </span>
-                            ))}
+                          {action.context?.map((ctx, index) => (
+                            <span key={index} className="context-tag">
+                              {ctx}
+                            </span>
+                          ))}
 
-                            {action.tags?.map((tag, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full"
-                              >
-                                {tag}
-                              </span>
-                            ))}
+                          {action.tags?.map((tag, index) => (
+                            <span key={index} className="item-tag">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="project-manager">
+      <div className="project-header">
+        <div className="header-content">
+          <h1 className="project-title">Projects</h1>
+          <p className="project-subtitle">Manage your projects and track progress</p>
+        </div>
+        <button
+          onClick={handleCreateProject}
+          className="create-button"
+        >
+          <span className="create-icon">+</span>
+          <span className="create-label">Create Project</span>
+        </button>
+      </div>
+
+      <div className="project-content">
+        {loading ? (
+          <div className="loading-state">
+            <div className="loading-spinner"></div>
+            <p className="loading-text">Loading projects...</p>
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">📁</div>
+            <h3 className="empty-title">No projects yet</h3>
+            <p className="empty-description">Create your first project to get started</p>
+            <button
+              onClick={handleCreateProject}
+              className="empty-action-button"
+            >
+              Create Project
+            </button>
+          </div>
+        ) : (
+          <div className="project-grid">
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className="project-card"
+                onClick={() => loadProjectDetails(project.id)}
+              >
+                <div className="project-card-header">
+                  <h3 className="project-card-title">{project.name}</h3>
+                  <span className={`status-badge status-${project.status}`}>
+                    {project.status}
+                  </span>
+                </div>
+
+                {project.description && (
+                  <p className="project-card-description">{project.description}</p>
+                )}
+
+                <div className="project-card-footer">
+                  <span className="project-date">
+                    Created {project.createdAt.toLocaleDateString()}
+                  </span>
+                  <div className="project-card-actions">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditProject(project);
+                      }}
+                      className="card-action-button edit"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteProject(project);
+                      }}
+                      className="card-action-button delete"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
                           </div>
                         </div>
                       </div>

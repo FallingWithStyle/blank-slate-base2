@@ -10,24 +10,19 @@ import { NotionService } from '@/services/notionService';
 import { ConfigService } from '@/services/configService';
 import { UserSettingsService } from '@/services/userSettingsService';
 import { CaptureInterface } from '@/components/CaptureInterface';
-import { SyncStatusIndicator } from '@/components/MobileOptimizedSyncStatus';
+import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 
 // Lazy load heavy components
-const ProcessingInterface = lazy(() => import('@/components/MobileOptimizedProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
+const ProcessingInterface = lazy(() => import('@/components/ProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
+const GTDBucketManager = lazy(() => import('@/components/GTDBucketManager').then(module => ({ default: module.GTDBucketManager })));
+const ProjectManager = lazy(() => import('@/components/ProjectManager').then(module => ({ default: module.ProjectManager })));
+const SearchAndFilter = lazy(() => import('@/components/SearchAndFilter').then(module => ({ default: module.SearchAndFilter })));
 const DailyReviewInterface = lazy(() => import('@/components/DailyReviewInterface').then(module => ({ default: module.DailyReviewInterface })));
 const WeeklyReviewDashboard = lazy(() => import('@/components/WeeklyReviewDashboard').then(module => ({ default: module.WeeklyReviewDashboard })));
 const AnalyticsDashboard = lazy(() => import('@/components/AnalyticsDashboard').then(module => ({ default: module.AnalyticsDashboard })));
 const DataManagementDashboard = lazy(() => import('@/components/DataManagementDashboard').then(module => ({ default: module.DataManagementDashboard })));
 const SettingsInterface = lazy(() => import('@/components/SettingsInterface').then(module => ({ default: module.SettingsInterface })));
 import { InboxItem } from '@/types';
-import { 
-  Container, 
-  Stack, 
-  Button, 
-  Text, 
-  Card, 
-  CardContent
-} from '@/design-system';
 import './App.css';
 
 function App() {
@@ -92,7 +87,7 @@ function App() {
     itemsPending: 0,
     conflicts: 0
   });
-  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management' | 'settings'>('capture');
+  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'organize' | 'projects' | 'search' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management' | 'settings'>('capture');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -197,180 +192,184 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Mobile-first header */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex h-14 items-center justify-between px-4 lg:px-6">
-          <Text as="h1" size="xl" weight="semibold" color="primary" className="text-xl font-bold">
-            Lucce
-          </Text>
+    <div className="app">
+      {/* Header */}
+      <header className="app-header">
+        <div className="header-content">
+          <h1 className="app-title">Lucce</h1>
           
           {/* Desktop navigation */}
-          <nav className="hidden lg:flex items-center space-x-2">
-            <Button
-              variant={currentView === 'capture' ? 'primary' : 'secondary'}
-              size="sm"
+          <nav className="desktop-nav">
+            <button
+              className={`nav-button ${currentView === 'capture' ? 'active' : ''}`}
               onClick={() => setCurrentView('capture')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Capture
-            </Button>
-            <Button
-              variant={currentView === 'inbox' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">✏️</span>
+              <span className="nav-label">Capture</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'inbox' ? 'active' : ''}`}
               onClick={() => setCurrentView('inbox')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Inbox ({inboxItems.length})
-            </Button>
-            <Button
-              variant={currentView === 'processing' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">📥</span>
+              <span className="nav-label">Inbox</span>
+              {inboxItems.length > 0 && <span className="nav-badge">{inboxItems.length}</span>}
+            </button>
+            <button
+              className={`nav-button ${currentView === 'organize' ? 'active' : ''}`}
+              onClick={() => setCurrentView('organize')}
+            >
+              <span className="nav-icon">📋</span>
+              <span className="nav-label">Organize</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'projects' ? 'active' : ''}`}
+              onClick={() => setCurrentView('projects')}
+            >
+              <span className="nav-icon">📁</span>
+              <span className="nav-label">Projects</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'search' ? 'active' : ''}`}
+              onClick={() => setCurrentView('search')}
+            >
+              <span className="nav-icon">🔍</span>
+              <span className="nav-label">Search</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'processing' ? 'active' : ''}`}
               onClick={() => setCurrentView('processing')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Process ({unprocessedCount})
-            </Button>
-            <Button
-              variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">⚡</span>
+              <span className="nav-label">Process</span>
+              {unprocessedCount > 0 && <span className="nav-badge">{unprocessedCount}</span>}
+            </button>
+            <button
+              className={`nav-button ${currentView === 'daily-review' ? 'active' : ''}`}
               onClick={() => setCurrentView('daily-review')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Daily Review
-            </Button>
-            <Button
-              variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">📊</span>
+              <span className="nav-label">Daily</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'weekly-review' ? 'active' : ''}`}
               onClick={() => setCurrentView('weekly-review')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Weekly Review
-            </Button>
-            <Button
-              variant={currentView === 'analytics' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">📈</span>
+              <span className="nav-label">Weekly</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'analytics' ? 'active' : ''}`}
               onClick={() => setCurrentView('analytics')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Analytics
-            </Button>
-            <Button
-              variant={currentView === 'data-management' ? 'primary' : 'secondary'}
-              size="sm"
-              onClick={() => setCurrentView('data-management')}
-              className="transition-all duration-200 hover:scale-105"
-            >
-              Data
-            </Button>
-            <Button
-              variant={currentView === 'settings' ? 'primary' : 'secondary'}
-              size="sm"
+              <span className="nav-icon">📊</span>
+              <span className="nav-label">Analytics</span>
+            </button>
+            <button
+              className={`nav-button ${currentView === 'settings' ? 'active' : ''}`}
               onClick={() => setCurrentView('settings')}
-              className="transition-all duration-200 hover:scale-105"
             >
-              Settings
-            </Button>
+              <span className="nav-icon">⚙️</span>
+              <span className="nav-label">Settings</span>
+            </button>
           </nav>
 
           {/* Mobile menu button */}
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
+            className="mobile-menu-button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden"
             aria-label="Toggle menu"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 12h18M3 6h18M3 18h18"/>
             </svg>
-          </Button>
+          </button>
         </div>
 
-        {/* Mobile navigation */}
+        {/* Mobile navigation overlay */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-border bg-background animate-slide-down">
-            <nav className="grid grid-cols-2 gap-1 p-4">
-              <Button
-                variant={currentView === 'capture' ? 'primary' : 'secondary'}
-                size="sm"
+          <div className="mobile-nav-overlay">
+            <nav className="mobile-nav">
+              <button
+                className={`mobile-nav-button ${currentView === 'capture' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('capture'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">📝</span>
-                Capture
-              </Button>
-              <Button
-                variant={currentView === 'inbox' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">✏️</span>
+                <span className="mobile-nav-label">Capture</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'inbox' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('inbox'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">📥</span>
-                Inbox ({inboxItems.length})
-              </Button>
-              <Button
-                variant={currentView === 'processing' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">📥</span>
+                <span className="mobile-nav-label">Inbox</span>
+                {inboxItems.length > 0 && <span className="mobile-nav-badge">{inboxItems.length}</span>}
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'organize' ? 'active' : ''}`}
+                onClick={() => { setCurrentView('organize'); setMobileMenuOpen(false); }}
+              >
+                <span className="mobile-nav-icon">📋</span>
+                <span className="mobile-nav-label">Organize</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'projects' ? 'active' : ''}`}
+                onClick={() => { setCurrentView('projects'); setMobileMenuOpen(false); }}
+              >
+                <span className="mobile-nav-icon">📁</span>
+                <span className="mobile-nav-label">Projects</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'search' ? 'active' : ''}`}
+                onClick={() => { setCurrentView('search'); setMobileMenuOpen(false); }}
+              >
+                <span className="mobile-nav-icon">🔍</span>
+                <span className="mobile-nav-label">Search</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'processing' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('processing'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">⚡</span>
-                Process ({unprocessedCount})
-              </Button>
-              <Button
-                variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">⚡</span>
+                <span className="mobile-nav-label">Process</span>
+                {unprocessedCount > 0 && <span className="mobile-nav-badge">{unprocessedCount}</span>}
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'daily-review' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('daily-review'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">📋</span>
-                Daily Review
-              </Button>
-              <Button
-                variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">📊</span>
+                <span className="mobile-nav-label">Daily Review</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'weekly-review' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('weekly-review'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">📊</span>
-                Weekly Review
-              </Button>
-              <Button
-                variant={currentView === 'analytics' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">📈</span>
+                <span className="mobile-nav-label">Weekly Review</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'analytics' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('analytics'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">📈</span>
-                Analytics
-              </Button>
-              <Button
-                variant={currentView === 'data-management' ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={() => { setCurrentView('data-management'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
-              >
-                <span className="mr-2">💾</span>
-                Data
-              </Button>
-              <Button
-                variant={currentView === 'settings' ? 'primary' : 'secondary'}
-                size="sm"
+                <span className="mobile-nav-icon">📊</span>
+                <span className="mobile-nav-label">Analytics</span>
+              </button>
+              <button
+                className={`mobile-nav-button ${currentView === 'settings' ? 'active' : ''}`}
                 onClick={() => { setCurrentView('settings'); setMobileMenuOpen(false); }}
-                className="justify-start transition-all duration-200 active:scale-95"
               >
-                <span className="mr-2">⚙️</span>
-                Settings
-              </Button>
+                <span className="mobile-nav-icon">⚙️</span>
+                <span className="mobile-nav-label">Settings</span>
+              </button>
             </nav>
           </div>
         )}
       </header>
 
-      {/* Sync status indicator - only show on desktop */}
-      {syncStatus && (
-        <div className="hidden lg:block px-4 lg:px-6 py-2 border-b border-border bg-muted/30">
+      {/* Sync status indicator */}
+      {syncStatus && cloudSyncService && (
+        <div className="sync-status-bar">
           <SyncStatusIndicator
             syncStatus={syncStatus}
             onSyncNow={handleSyncNow}
@@ -379,8 +378,8 @@ function App() {
         </div>
       )}
 
-      <main className="flex-1 px-4 lg:px-6 py-6">
-        <div className="mx-auto max-w-7xl animate-fade-in">
+      <main className="app-main">
+        <div className="main-content">
           {currentView === 'capture' && (
             <CaptureInterface
               databaseService={databaseService}
@@ -389,63 +388,93 @@ function App() {
           )}
 
           {currentView === 'inbox' && (
-            <Card variant="elevated" className="w-full max-w-4xl mx-auto">
-              <CardHeader className="border-b border-border">
-                <Text as="h2" size="lg" weight="semibold" color="primary" className="text-2xl">
-                  Inbox Items
-                </Text>
-              </CardHeader>
-              <CardContent className="p-0">
+            <div className="view-container">
+              <div className="view-header">
+                <h2 className="view-title">Inbox</h2>
+                <p className="view-subtitle">{inboxItems.length} items</p>
+              </div>
+              <div className="view-content">
                 {inboxItems.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                    <div className="w-16 h-16 mb-4 rounded-full bg-muted/50 flex items-center justify-center">
-                      <span className="text-2xl">📥</span>
-                    </div>
-                    <Text color="secondary" className="text-lg mb-2">
-                      No items in inbox
-                    </Text>
-                    <Text size="sm" color="secondary" className="text-muted-foreground">
-                      Captured items will appear here
-                    </Text>
+                  <div className="empty-state">
+                    <div className="empty-icon">📥</div>
+                    <h3 className="empty-title">No items in inbox</h3>
+                    <p className="empty-description">Captured items will appear here</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-border">
+                  <div className="item-list">
                     {inboxItems.map((item, index) => (
-                      <div key={item.id} className="p-4 hover:bg-muted/50 transition-colors duration-200">
-                        <div className="flex flex-col gap-3">
-                          <Text className="text-foreground leading-relaxed">{item.content}</Text>
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <div className="flex items-center gap-3">
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                      <div key={item.id} className="item-card">
+                        <div className="item-content">
+                          <p className="item-text">{item.content}</p>
+                          <div className="item-meta">
+                            <div className="item-tags">
+                              <span className={`item-tag source-${item.source}`}>
                                 {item.source}
                               </span>
                               {item.aiSuggestions && (
-                                <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
-                                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                                <span className="item-tag ai-processed">
+                                  <span className="ai-indicator"></span>
                                   AI Processed
                                 </span>
                               )}
                             </div>
-                            <Text size="sm" color="secondary" className="text-muted-foreground">
+                            <span className="item-date">
                               {item.createdAt.toLocaleString()}
-                            </Text>
+                            </span>
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+          )}
+
+          {currentView === 'organize' && (
+            <Suspense fallback={
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading organize view...</p>
+              </div>
+            }>
+              <GTDBucketManager
+                databaseService={databaseService}
+              />
+            </Suspense>
+          )}
+
+          {currentView === 'projects' && (
+            <Suspense fallback={
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading projects...</p>
+              </div>
+            }>
+              <ProjectManager
+                databaseService={databaseService}
+              />
+            </Suspense>
+          )}
+
+          {currentView === 'search' && (
+            <Suspense fallback={
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading search...</p>
+              </div>
+            }>
+              <SearchAndFilter
+                databaseService={databaseService}
+              />
+            </Suspense>
           )}
 
           {currentView === 'processing' && (
             <Suspense fallback={
-              <div className="flex items-center justify-center py-16">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <Text color="secondary">Loading processing interface...</Text>
-                </div>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading processing interface...</p>
               </div>
             }>
               <ProcessingInterface
@@ -457,8 +486,9 @@ function App() {
 
           {currentView === 'daily-review' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading daily review...</Text>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading daily review...</p>
               </div>
             }>
               <DailyReviewInterface
@@ -470,8 +500,9 @@ function App() {
 
           {currentView === 'weekly-review' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading weekly review...</Text>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading weekly review...</p>
               </div>
             }>
               <WeeklyReviewDashboard
@@ -483,8 +514,9 @@ function App() {
 
           {currentView === 'analytics' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading analytics dashboard...</Text>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading analytics dashboard...</p>
               </div>
             }>
               <AnalyticsDashboard
@@ -495,8 +527,9 @@ function App() {
 
           {currentView === 'data-management' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading data management...</Text>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading data management...</p>
               </div>
             }>
               <DataManagementDashboard
@@ -511,8 +544,9 @@ function App() {
 
           {currentView === 'settings' && (
             <Suspense fallback={
-              <div className="suspense-fallback">
-                <Text color="secondary">Loading settings...</Text>
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p className="loading-text">Loading settings...</p>
               </div>
             }>
               <SettingsInterface

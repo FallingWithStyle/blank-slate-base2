@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { GTDItem, GTDCategory } from '../types';
 import { BrowserDatabaseService } from '../services/browserDatabase';
+import './SearchAndFilter.css';
 
 interface SearchAndFilterProps {
   databaseService?: BrowserDatabaseService;
@@ -149,16 +150,188 @@ export const SearchAndFilter: React.FC<SearchAndFilterProps> = ({
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Search & Filter</h1>
+    <div className="search-filter-container">
+      <div className="search-header">
+        <h1 className="search-title">Search & Filter</h1>
+        <p className="search-subtitle">Find and filter your GTD items</p>
+      </div>
         
-        {/* Search and Filter Controls */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
-            {/* Search Input */}
-            <div className="lg:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+      {/* Search and Filter Controls */}
+      <div className="search-controls">
+        <div className="controls-grid">
+          {/* Search Input */}
+          <div className="search-field">
+            <label className="field-label">
+              Search
+            </label>
+            <div className="search-input-container">
+              <span className="search-icon">🔍</span>
+              <input
+                type="text"
+                value={filters.searchQuery}
+                onChange={(e) => handleFilterChange('searchQuery', e.target.value)}
+                placeholder="Search items..."
+                className="search-input"
+              />
+              {filters.searchQuery && (
+                <button
+                  onClick={() => handleFilterChange('searchQuery', '')}
+                  className="clear-search-button"
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Priority Filter */}
+          <div className="filter-field">
+            <label className="field-label">
+              Priority
+            </label>
+            <select
+              value={filters.priority}
+              onChange={(e) => handleFilterChange('priority', e.target.value)}
+              className="filter-select"
+            >
+              <option value="all">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          {/* Category Filter */}
+          <div className="filter-field">
+            <label className="field-label">
+              Category
+            </label>
+            <select
+              value={filters.category}
+              onChange={(e) => handleFilterChange('category', e.target.value)}
+              className="filter-select"
+            >
+              <option value="all">All Categories</option>
+              <option value="next-actions">Next Actions</option>
+              <option value="waiting-for">Waiting For</option>
+              <option value="someday-maybe">Someday/Maybe</option>
+              <option value="reference">Reference</option>
+            </select>
+          </div>
+
+          {/* Context Filter */}
+          <div className="filter-field">
+            <label className="field-label">
+              Context
+            </label>
+            <input
+              type="text"
+              value={filters.context}
+              onChange={(e) => handleFilterChange('context', e.target.value)}
+              placeholder="e.g., @phone, @office"
+              className="filter-input"
+            />
+          </div>
+
+          {/* Tags Filter */}
+          <div className="filter-field">
+            <label className="field-label">
+              Tags
+            </label>
+            <input
+              type="text"
+              value={filters.tags}
+              onChange={(e) => handleFilterChange('tags', e.target.value)}
+              placeholder="e.g., work, urgent"
+              className="filter-input"
+            />
+          </div>
+        </div>
+
+        {/* Clear Filters Button */}
+        <div className="controls-actions">
+          <button
+            onClick={handleClearFilters}
+            className="clear-filters-button"
+          >
+            <span className="clear-icon">🗑️</span>
+            <span className="clear-label">Clear Filters</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Results */}
+      <div className="search-results">
+        {/* Results Header */}
+        <div className="results-header">
+          <h2 className="results-title">
+            {loading ? 'Searching...' : `${results.length} item${results.length !== 1 ? 's' : ''} found`}
+          </h2>
+        </div>
+
+        {/* Loading State */}
+        {loading && (
+          <div className="loading-state">
+            <div className="loading-spinner"></div>
+            <p className="loading-text">Searching...</p>
+          </div>
+        )}
+
+        {/* No Results */}
+        {!loading && results.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-icon">🔍</div>
+            <h3 className="empty-title">No items found</h3>
+            <p className="empty-description">Try adjusting your search terms or filters</p>
+          </div>
+        )}
+
+        {/* Results List */}
+        {!loading && results.length > 0 && (
+          <div className="results-list">
+            {results.map((item) => (
+              <div key={item.id} className="result-item">
+                <div className="result-content">
+                  <p className="result-text">{item.content}</p>
+                  
+                  <div className="result-tags">
+                    <span className={`priority-tag priority-${item.priority}`}>
+                      {item.priority}
+                    </span>
+                    
+                    <span className={`category-tag category-${item.category}`}>
+                      {formatCategoryName(item.category)}
+                    </span>
+                    
+                    {item.context?.map((ctx, index) => (
+                      <span key={index} className="context-tag">
+                        {ctx}
+                      </span>
+                    ))}
+                    
+                    {item.tags?.map((tag, index) => (
+                      <span key={index} className="item-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="result-meta">
+                    <span className="result-date">Created: {item.createdAt.toLocaleDateString()}</span>
+                    {item.dueDate && (
+                      <span className="result-date">Due: {item.dueDate.toLocaleDateString()}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
                 Search
               </label>
               <input

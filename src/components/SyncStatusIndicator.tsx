@@ -1,15 +1,6 @@
 import React from 'react';
 import { SyncStatus } from '@/services/cloudSyncService';
-import { 
-  Card, 
-  CardHeader, 
-  CardContent, 
-  Button, 
-  Text, 
-  Stack, 
-  Grid, 
-  GridItem 
-} from '@/design-system';
+import './SyncStatusIndicator.css';
 
 interface SyncStatusIndicatorProps {
   syncStatus: SyncStatus;
@@ -59,9 +50,9 @@ export const SyncStatusIndicator: React.FC<SyncStatusIndicatorProps> = ({
 
   if (!syncStatus) {
     return (
-      <Card variant="elevated" padding="md">
-        <Text>Loading sync status...</Text>
-      </Card>
+      <div className="sync-status-loading">
+        <span className="sync-loading-text">Loading sync status...</span>
+      </div>
     );
   }
 
@@ -69,89 +60,82 @@ export const SyncStatusIndicator: React.FC<SyncStatusIndicatorProps> = ({
   const isSyncing = syncStatus.status === 'pending';
 
   return (
-    <Card variant="elevated" padding="md">
-      <CardHeader>
-        <Stack direction="row" justify="space-between" align="center">
-          <Text as="h3" size="lg" weight="semibold">
-            Sync Status
-          </Text>
-          <Stack direction="row" spacing="sm" align="center">
-            <Text size="lg">{getStatusIcon(syncStatus.status)}</Text>
-            <Text weight="medium" color={getStatusColor(syncStatus.status)}>
-              {isSyncing ? 'Syncing...' : `Status: ${syncStatus.status.charAt(0).toUpperCase() + syncStatus.status.slice(1)}`}
-            </Text>
-          </Stack>
-        </Stack>
-      </CardHeader>
-
-      <CardContent>
-        <Grid columns={{ xs: 1, md: 2 }} gap="md" className="mb-4">
-          <GridItem>
-            <Stack spacing="xs">
-              <Text size="sm" color="secondary">Last Sync</Text>
-              <Text weight="medium">{formatDate(syncStatus.lastSync)}</Text>
-            </Stack>
-          </GridItem>
-          <GridItem>
-            <Stack spacing="xs">
-              <Text size="sm" color="secondary">Next Sync</Text>
-              <Text weight="medium">{formatDate(syncStatus.nextSync)}</Text>
-            </Stack>
-          </GridItem>
-          <GridItem>
-            <Stack spacing="xs">
-              <Text size="sm" color="secondary">Pending Items</Text>
-              <Text weight="medium" color={syncStatus.itemsPending > 0 ? 'warning' : 'primary'}>
-                {syncStatus.itemsPending}
-              </Text>
-            </Stack>
-          </GridItem>
-          <GridItem>
-            <Stack spacing="xs">
-              <Text size="sm" color="secondary">Conflicts</Text>
-              <Text weight="medium" color={syncStatus.conflictsCount > 0 ? 'error' : 'primary'}>
-                {syncStatus.conflictsCount}
-              </Text>
-            </Stack>
-          </GridItem>
-        </Grid>
-
-        <Stack direction="row" spacing="sm">
-          <Button
-            variant="primary"
-            onClick={onSyncNow}
-            disabled={isSyncDisabled || isSyncing}
-            className="flex-1"
-          >
-            {isSyncing ? 'Syncing...' : 'Sync Now'}
-          </Button>
+    <div className="sync-status-indicator">
+      <div className="sync-status-main">
+        <div className="status-info">
+          <span className={`status-icon status-${syncStatus.status}`}>
+            {getStatusIcon(syncStatus.status)}
+          </span>
+          <span className="status-text">
+            {isSyncing ? 'Syncing...' : syncStatus.status.charAt(0).toUpperCase() + syncStatus.status.slice(1)}
+          </span>
+        </div>
+        
+        <div className="sync-details">
+          <div className="detail-item">
+            <span className="detail-label">Last Sync</span>
+            <span className="detail-value">{formatDate(syncStatus.lastSync)}</span>
+          </div>
+          
+          {syncStatus.itemsPending > 0 && (
+            <div className="detail-item">
+              <span className="detail-label">Pending</span>
+              <span className="detail-value pending">{syncStatus.itemsPending}</span>
+            </div>
+          )}
           
           {syncStatus.conflictsCount > 0 && (
-            <Button
-              variant="primary"
-              onClick={onResolveConflicts}
-            >
-              Resolve Conflicts ({syncStatus.conflictsCount})
-            </Button>
+            <div className="detail-item">
+              <span className="detail-label">Conflicts</span>
+              <span className="detail-value conflicts">{syncStatus.conflictsCount}</span>
+            </div>
           )}
-        </Stack>
+        </div>
+      </div>
 
-        {syncStatus.itemsPending > 0 && (
-          <Card variant="filled" padding="sm" className="mt-3">
-            <Text size="sm" color="warning">
-              {syncStatus.itemsPending} items are waiting to be synced
-            </Text>
-          </Card>
-        )}
-
+      <div className="sync-actions">
+        <button
+          onClick={onSyncNow}
+          disabled={isSyncDisabled || isSyncing}
+          className="sync-button"
+        >
+          <span className="sync-icon">🔄</span>
+          <span className="sync-label">
+            {isSyncing ? 'Syncing...' : 'Sync Now'}
+          </span>
+        </button>
+        
         {syncStatus.conflictsCount > 0 && (
-          <Card variant="filled" padding="sm" className="mt-3">
-            <Text size="sm" color="error">
-              {syncStatus.conflictsCount} conflicts need to be resolved
-            </Text>
-          </Card>
+          <button
+            onClick={onResolveConflicts}
+            className="resolve-button"
+          >
+            <span className="resolve-icon">⚠️</span>
+            <span className="resolve-label">
+              Resolve ({syncStatus.conflictsCount})
+            </span>
+          </button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Status Messages */}
+      {syncStatus.itemsPending > 0 && (
+        <div className="status-message pending">
+          <span className="message-icon">⏳</span>
+          <span className="message-text">
+            {syncStatus.itemsPending} items waiting to be synced
+          </span>
+        </div>
+      )}
+
+      {syncStatus.conflictsCount > 0 && (
+        <div className="status-message conflicts">
+          <span className="message-icon">⚠️</span>
+          <span className="message-text">
+            {syncStatus.conflictsCount} conflicts need to be resolved
+          </span>
+        </div>
+      )}
+    </div>
   );
 };

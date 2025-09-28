@@ -3,6 +3,7 @@ import { InboxItem, AISuggestions } from '@/types';
 import { AIService } from '@/services/aiService';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { AISuggestion } from './AISuggestion';
+import './ProcessingInterface.css';
 
 interface ProcessingInterfaceProps {
   databaseService: BrowserDatabaseService;
@@ -89,43 +90,95 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
 
   const currentItem = unprocessedItems[currentItemIndex];
 
+  if (unprocessedItems.length === 0) {
+    return (
+      <div className="processing-interface">
+        <div className="empty-state">
+          <div className="empty-icon">✅</div>
+          <h3 className="empty-title">All caught up!</h3>
+          <p className="empty-description">No unprocessed items found. Great job!</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="processing-interface">
+      {/* Header */}
       <div className="processing-header">
-        <h2>AI Processing</h2>
+        <div className="header-content">
+          <h2 className="processing-title">AI Processing</h2>
+          <p className="processing-subtitle">Review and process your captured items</p>
+        </div>
         <div className="processing-stats">
-          <span>Unprocessed: {unprocessedItems.length}</span>
-          <span>Current: {currentItemIndex + 1}/{unprocessedItems.length}</span>
+          <div className="stat-item">
+            <span className="stat-label">Unprocessed</span>
+            <span className="stat-value">{unprocessedItems.length}</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-label">Current</span>
+            <span className="stat-value">{currentItemIndex + 1}/{unprocessedItems.length}</span>
+          </div>
         </div>
       </div>
 
+      {/* Controls */}
       <div className="processing-controls">
         <button
           onClick={handleBatchProcess}
           disabled={isProcessing || unprocessedItems.length === 0}
-          className="batch-process-button"
+          className="batch-button"
         >
+          <span className="batch-icon">⚡</span>
+          <span className="batch-label">
           {isProcessing ? 'Processing...' : `Process All (${unprocessedItems.length})`}
+          </span>
         </button>
         
         {isProcessing && (
-          <div className="progress-bar">
-            <div 
-              className="progress-fill" 
-              style={{ width: `${processingProgress}%` }}
-            />
+          <div className="progress-container">
+            <div className="progress-bar">
+              <div 
+                className="progress-fill" 
+                style={{ width: `${processingProgress}%` }}
+              />
+            </div>
+            <span className="progress-text">{Math.round(processingProgress)}%</span>
           </div>
         )}
       </div>
 
+      {/* Current Item */}
       {currentItem && (
-        <div className="current-item">
+        <div className="current-item-container">
+          <div className="item-header">
+            <h3 className="item-title">Item Content</h3>
+            <div className="item-navigation-dots">
+              {unprocessedItems.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentItemIndex(index)}
+                  className={`nav-dot ${index === currentItemIndex ? 'active' : ''}`}
+                  aria-label={`Go to item ${index + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+          
           <div className="item-content">
-            <h3>Item Content</h3>
-            <p>{currentItem.content}</p>
+            <div className="item-text-container">
+              <p className="item-text">{currentItem.content}</p>
+            </div>
+            
             <div className="item-meta">
-              <span>Source: {currentItem.source}</span>
-              <span>Created: {currentItem.createdAt.toLocaleString()}</span>
+              <div className="meta-tags">
+                <span className={`source-tag source-${currentItem.source}`}>
+                  {currentItem.source}
+                </span>
+              </div>
+              <span className="meta-date">
+                {currentItem.createdAt.toLocaleString()}
+              </span>
             </div>
           </div>
 
@@ -135,7 +188,6 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
               onAccept={(suggestions) => handleAcceptSuggestion(currentItem.id, suggestions)}
               onReject={() => handleRejectSuggestion(currentItem.id)}
               onEdit={(updates) => {
-                // Handle editing suggestions
                 const updatedSuggestions = { 
                   ...currentItem.aiSuggestions!, 
                   ...updates,
@@ -147,26 +199,26 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
             />
           )}
 
+          {/* Navigation */}
           <div className="item-navigation">
             <button
               onClick={() => setCurrentItemIndex(Math.max(0, currentItemIndex - 1))}
               disabled={currentItemIndex === 0}
+              className="nav-button prev"
             >
-              Previous
+              <span className="nav-icon">←</span>
+              <span className="nav-label">Previous</span>
             </button>
+            
             <button
               onClick={() => setCurrentItemIndex(Math.min(unprocessedItems.length - 1, currentItemIndex + 1))}
               disabled={currentItemIndex === unprocessedItems.length - 1}
+              className="nav-button next"
             >
-              Next
+              <span className="nav-label">Next</span>
+              <span className="nav-icon">→</span>
             </button>
           </div>
-        </div>
-      )}
-
-      {unprocessedItems.length === 0 && (
-        <div className="empty-state">
-          <p>No unprocessed items found. Great job!</p>
         </div>
       )}
     </div>
