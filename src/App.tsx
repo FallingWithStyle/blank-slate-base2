@@ -8,12 +8,14 @@ import { DataMigrationService } from '@/services/dataMigrationService';
 import { DatabaseOptimizer } from '@/services/databaseOptimizer';
 import { NotionService } from '@/services/notionService';
 import { ConfigService } from '@/services/configService';
+import { UserSettingsService } from '@/services/userSettingsService';
 import { CaptureInterface } from '@/components/CaptureInterface';
 import { ProcessingInterface } from '@/components/ProcessingInterface';
 import { DailyReviewInterface } from '@/components/DailyReviewInterface';
 import { WeeklyReviewDashboard } from '@/components/WeeklyReviewDashboard';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 import { DataManagementDashboard } from '@/components/DataManagementDashboard';
+import { SettingsInterface } from '@/components/SettingsInterface';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
 import { InboxItem } from '@/types';
 import { AIModelConfig } from '@/types/ai';
@@ -63,6 +65,10 @@ function App() {
     new DatabaseOptimizer(databaseService)
   );
 
+  const [userSettingsService] = useState(() => 
+    new UserSettingsService(databaseService)
+  );
+
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
   const [unprocessedCount, setUnprocessedCount] = useState(0);
   const [syncStatus, setSyncStatus] = useState<any>({
@@ -71,14 +77,30 @@ function App() {
     itemsPending: 0,
     conflicts: 0
   });
-  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management'>('capture');
+  const [currentView, setCurrentView] = useState<'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics' | 'data-management' | 'settings'>('capture');
 
   useEffect(() => {
     loadInboxItems();
     loadUnprocessedCount();
     initializeAI();
     loadSyncStatus();
+    initializeUser();
   }, []);
+
+  const initializeUser = async () => {
+    try {
+      // Create a default user account if none exists
+      // In a real app, this would be handled by authentication
+      const defaultUserId = 'default-user';
+      await userSettingsService.createOrUpdateUser({
+        id: defaultUserId,
+        email: 'user@example.com',
+        displayName: 'Default User'
+      });
+    } catch (error) {
+      console.error('Failed to initialize user:', error);
+    }
+  };
 
   const loadSyncStatus = async () => {
     try {
@@ -205,6 +227,12 @@ function App() {
           >
             Data Management
           </button>
+          <button
+            className={currentView === 'settings' ? 'active' : ''}
+            onClick={() => setCurrentView('settings')}
+          >
+            Settings
+          </button>
         </nav>
         {syncStatus && (
           <SyncStatusIndicator
@@ -283,6 +311,16 @@ function App() {
             exportService={dataExportService}
             migrationService={dataMigrationService}
             optimizerService={databaseOptimizer}
+          />
+        )}
+
+        {currentView === 'settings' && (
+          <SettingsInterface
+            userSettingsService={userSettingsService}
+            onSettingsChange={() => {
+              // Reload services with new settings
+              loadSyncStatus();
+            }}
           />
         )}
       </main>

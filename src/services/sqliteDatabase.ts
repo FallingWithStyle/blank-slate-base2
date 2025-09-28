@@ -130,10 +130,75 @@ export class SQLiteDatabaseService {
       CREATE INDEX IF NOT EXISTS idx_review_sessions_created ON review_sessions(created_at);
     `);
 
+    // Create user accounts table
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS user_accounts (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        display_name TEXT NOT NULL,
+        avatar_url TEXT,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_login_at DATETIME,
+        is_active BOOLEAN DEFAULT 1
+      );
+      
+      CREATE INDEX IF NOT EXISTS idx_user_accounts_email ON user_accounts(email);
+      CREATE INDEX IF NOT EXISTS idx_user_accounts_active ON user_accounts(is_active);
+    `);
+
+    // Create user settings table
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS user_settings (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        setting_key TEXT NOT NULL,
+        setting_value TEXT,
+        setting_type TEXT NOT NULL DEFAULT 'string' CHECK (setting_type IN ('string', 'number', 'boolean', 'json')),
+        is_sensitive BOOLEAN DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES user_accounts (id) ON DELETE CASCADE,
+        UNIQUE(user_id, setting_key)
+      );
+      
+      CREATE INDEX IF NOT EXISTS idx_user_settings_user_id ON user_settings(user_id);
+      CREATE INDEX IF NOT EXISTS idx_user_settings_key ON user_settings(setting_key);
+      CREATE INDEX IF NOT EXISTS idx_user_settings_sensitive ON user_settings(is_sensitive);
+    `);
+
+    // Create integration settings table
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS integration_settings (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        integration_type TEXT NOT NULL CHECK (integration_type IN ('notion', 'todoist', 'calendar', 'slack', 'webhook')),
+        integration_name TEXT NOT NULL,
+        is_enabled BOOLEAN DEFAULT 0,
+        config_data TEXT, -- JSON string with integration-specific config
+        credentials TEXT, -- Encrypted sensitive data like API keys
+        last_sync_at DATETIME,
+        sync_status TEXT DEFAULT 'inactive' CHECK (sync_status IN ('active', 'inactive', 'error', 'pending')),
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES user_accounts (id) ON DELETE CASCADE,
+        UNIQUE(user_id, integration_type, integration_name)
+      );
+      
+      CREATE INDEX IF NOT EXISTS idx_integration_settings_user_id ON integration_settings(user_id);
+      CREATE INDEX IF NOT EXISTS idx_integration_settings_type ON integration_settings(integration_type);
+      CREATE INDEX IF NOT EXISTS idx_integration_settings_enabled ON integration_settings(is_enabled);
+    `);
+
     // Insert initial schema version
     const versionCheck = this.db.prepare('SELECT version FROM schema_version ORDER BY version DESC LIMIT 1').get();
     if (!versionCheck) {
-      this.db.prepare('INSERT INTO schema_version (version) VALUES (1)').run();
+      this.db.prepare('INSERT INTO schema_version (version) VALUES (2)').run();
+    } else {
+      // Update schema version to 2 for new user/settings tables
+      const currentVersion = versionCheck.version;
+      if (currentVersion < 2) {
+        this.db.prepare('INSERT INTO schema_version (version) VALUES (2)').run();
+      }
     }
   }
 
@@ -571,6 +636,225 @@ export class SQLiteDatabaseService {
   async getDatabaseSize(): Promise<number> {
     const result = this.db.prepare('SELECT page_count * page_size as size FROM pragma_page_count(), pragma_page_size()').get() as any;
     return result.size;
+  }
+
+  // User Account CRUD
+  async createUserAccount(user: { id: string; email: string; displayName: string; avatarUrl?: string }): Promise<void> {
+    const stmt = this.db.prepare(`
+      INSERT INTO user_accounts (id, email, display_name, avatar_url, created_at, last_login_at, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      user.id,
+      user.email,
+      user.displayName,
+      user.avatarUrl || null,
+      new Date().toISOString(),
+      new Date().toISOString(),
+      1
+    );
+  }
+
+  async getUserAccount(userId: string): Promise<any> {
+    const stmt = this.db.prepare('SELECT * FROM user_accounts WHERE id = ?');
+    const row = stmt.get(userId);
+    
+    if (!row) return null;
+    
+    return {
+      id: row.id,
+      email: row.email,
+      displayName: row.display_name,
+      avatarUrl: row.avatar_url,
+      createdAt: new Date(row.created_at),
+      lastLoginAt: row.last_login_at ? new Date(row.last_login_at) : null,
+      isActive: Boolean(row.is_active)
+    };
+  }
+
+  async updateUserLastLogin(userId: string): Promise<void> {
+    const stmt = this.db.prepare('UPDATE user_accounts SET last_login_at = ? WHERE id = ?');
+    stmt.run(new Date().toISOString(), userId);
+  }
+
+  // User Settings CRUD
+  async setUserSetting(userId: string, key: string, value: any, type: 'string' | 'number' | 'boolean' | 'json' = 'string', isSensitive: boolean = false): Promise<void> {
+    const stringValue = type === 'json' ? JSON.stringify(value) : String(value);
+    
+    const stmt = this.db.prepare(`
+      INSERT OR REPLACE INTO user_settings (id, user_id, setting_key, setting_value, setting_type, is_sensitive, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    const now = new Date().toISOString();
+    stmt.run(
+      `${userId}_${key}`, // Simple ID generation
+      userId,
+      key,
+      stringValue,
+      type,
+      isSensitive ? 1 : 0,
+      now,
+      now
+    );
+  }
+
+  async getUserSetting(userId: string, key: string): Promise<any> {
+    const stmt = this.db.prepare('SELECT * FROM user_settings WHERE user_id = ? AND setting_key = ?');
+    const row = stmt.get(userId, key);
+    
+    if (!row) return null;
+    
+    switch (row.setting_type) {
+      case 'number':
+        return Number(row.setting_value);
+      case 'boolean':
+        return row.setting_value === 'true';
+      case 'json':
+        return JSON.parse(row.setting_value);
+      default:
+        return row.setting_value;
+    }
+  }
+
+  async getAllUserSettings(userId: string): Promise<Record<string, any>> {
+    const stmt = this.db.prepare('SELECT * FROM user_settings WHERE user_id = ?');
+    const rows = stmt.all(userId);
+    
+    const settings: Record<string, any> = {};
+    rows.forEach(row => {
+      let value: any;
+      switch (row.setting_type) {
+        case 'number':
+          value = Number(row.setting_value);
+          break;
+        case 'boolean':
+          value = row.setting_value === 'true';
+          break;
+        case 'json':
+          value = JSON.parse(row.setting_value);
+          break;
+        default:
+          value = row.setting_value;
+      }
+      settings[row.setting_key] = value;
+    });
+    
+    return settings;
+  }
+
+  async deleteUserSetting(userId: string, key: string): Promise<void> {
+    const stmt = this.db.prepare('DELETE FROM user_settings WHERE user_id = ? AND setting_key = ?');
+    stmt.run(userId, key);
+  }
+
+  // Integration Settings CRUD
+  async createIntegrationSetting(integration: {
+    id: string;
+    userId: string;
+    integrationType: 'notion' | 'todoist' | 'calendar' | 'slack' | 'webhook';
+    integrationName: string;
+    isEnabled: boolean;
+    configData: any;
+    credentials?: string;
+  }): Promise<void> {
+    const stmt = this.db.prepare(`
+      INSERT OR REPLACE INTO integration_settings (id, user_id, integration_type, integration_name, is_enabled, config_data, credentials, last_sync_at, sync_status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    const now = new Date().toISOString();
+    stmt.run(
+      integration.id,
+      integration.userId,
+      integration.integrationType,
+      integration.integrationName,
+      integration.isEnabled ? 1 : 0,
+      JSON.stringify(integration.configData),
+      integration.credentials || null,
+      null,
+      'inactive',
+      now,
+      now
+    );
+  }
+
+  async getIntegrationSettings(userId: string, integrationType?: string): Promise<any[]> {
+    let query = 'SELECT * FROM integration_settings WHERE user_id = ?';
+    const params: any[] = [userId];
+    
+    if (integrationType) {
+      query += ' AND integration_type = ?';
+      params.push(integrationType);
+    }
+    
+    const stmt = this.db.prepare(query);
+    const rows = stmt.all(...params);
+    
+    return rows.map(row => ({
+      id: row.id,
+      userId: row.user_id,
+      integrationType: row.integration_type,
+      integrationName: row.integration_name,
+      isEnabled: Boolean(row.is_enabled),
+      configData: JSON.parse(row.config_data || '{}'),
+      credentials: row.credentials,
+      lastSyncAt: row.last_sync_at ? new Date(row.last_sync_at) : null,
+      syncStatus: row.sync_status,
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at)
+    }));
+  }
+
+  async updateIntegrationSetting(integrationId: string, updates: {
+    isEnabled?: boolean;
+    configData?: any;
+    credentials?: string;
+    syncStatus?: 'active' | 'inactive' | 'error' | 'pending';
+    lastSyncAt?: Date;
+  }): Promise<void> {
+    const fields = [];
+    const values = [];
+    
+    if (updates.isEnabled !== undefined) {
+      fields.push('is_enabled = ?');
+      values.push(updates.isEnabled ? 1 : 0);
+    }
+    
+    if (updates.configData !== undefined) {
+      fields.push('config_data = ?');
+      values.push(JSON.stringify(updates.configData));
+    }
+    
+    if (updates.credentials !== undefined) {
+      fields.push('credentials = ?');
+      values.push(updates.credentials);
+    }
+    
+    if (updates.syncStatus !== undefined) {
+      fields.push('sync_status = ?');
+      values.push(updates.syncStatus);
+    }
+    
+    if (updates.lastSyncAt !== undefined) {
+      fields.push('last_sync_at = ?');
+      values.push(updates.lastSyncAt.toISOString());
+    }
+    
+    if (fields.length === 0) return;
+    
+    fields.push('updated_at = ?');
+    values.push(new Date().toISOString());
+    values.push(integrationId);
+    
+    const stmt = this.db.prepare(`UPDATE integration_settings SET ${fields.join(', ')} WHERE id = ?`);
+    stmt.run(...values);
+  }
+
+  async deleteIntegrationSetting(integrationId: string): Promise<void> {
+    const stmt = this.db.prepare('DELETE FROM integration_settings WHERE id = ?');
+    stmt.run(integrationId);
   }
 
   // Close database connection

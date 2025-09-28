@@ -33,9 +33,18 @@ export interface AppConfig {
 
 export class ConfigService {
   private config: AppConfig;
+  private userSettingsService: any = null;
 
-  constructor() {
+  constructor(userSettingsService?: any) {
+    this.userSettingsService = userSettingsService;
     this.config = this.loadConfiguration();
+  }
+
+  /**
+   * Set the user settings service for user-specific configuration
+   */
+  setUserSettingsService(userSettingsService: any): void {
+    this.userSettingsService = userSettingsService;
   }
 
   /**
@@ -81,6 +90,60 @@ export class ConfigService {
    */
   getConfig(): AppConfig {
     return { ...this.config };
+  }
+
+  /**
+   * Get user-specific configuration with fallback to environment variables
+   */
+  async getUserConfig(): Promise<AppConfig> {
+    if (!this.userSettingsService) {
+      return this.getConfig();
+    }
+
+    try {
+      // Get user preferences
+      const userPreferences = await this.userSettingsService.getUserPreferences();
+      const aiSettings = await this.userSettingsService.getAISettings();
+      const syncSettings = await this.userSettingsService.getSyncSettings();
+      const notionSettings = await this.userSettingsService.getNotionSettings();
+
+      // Build user-specific config with fallback to env vars
+      return {
+        database: {
+          path: this.config.database.path,
+          autoBackup: userPreferences.autoSave !== false,
+          backupInterval: this.config.database.backupInterval
+        },
+        notion: {
+          apiKey: notionSettings?.credentials || this.config.notion.apiKey,
+          databaseId: notionSettings?.configData?.databaseId || this.config.notion.databaseId,
+          workspaceId: notionSettings?.configData?.workspaceId || this.config.notion.workspaceId,
+          gtdDatabaseId: notionSettings?.configData?.gtdDatabaseId || this.config.notion.gtdDatabaseId,
+          projectsDatabaseId: notionSettings?.configData?.projectsDatabaseId || this.config.notion.projectsDatabaseId
+        },
+        ai: {
+          modelPath: aiSettings.modelPath,
+          modelType: aiSettings.modelType,
+          maxTokens: aiSettings.maxTokens,
+          temperature: aiSettings.temperature,
+          enabled: aiSettings.enabled
+        },
+        sync: {
+          enabled: syncSettings.enabled,
+          interval: syncSettings.interval,
+          retryAttempts: syncSettings.retryAttempts,
+          retryDelay: syncSettings.retryDelay
+        },
+        export: {
+          enabled: this.config.export.enabled,
+          maxFileSize: this.config.export.maxFileSize,
+          supportedFormats: this.config.export.supportedFormats
+        }
+      };
+    } catch (error) {
+      console.warn('Failed to load user settings, falling back to environment config:', error);
+      return this.getConfig();
+    }
   }
 
   /**
@@ -197,10 +260,26 @@ export class ConfigService {
   }
 
   /**
+   * Get user-specific database configuration
+   */
+  async getUserDatabaseConfig() {
+    const userConfig = await this.getUserConfig();
+    return userConfig.database;
+  }
+
+  /**
    * Get Notion configuration
    */
   getNotionConfig() {
     return this.config.notion;
+  }
+
+  /**
+   * Get user-specific Notion configuration
+   */
+  async getUserNotionConfig() {
+    const userConfig = await this.getUserConfig();
+    return userConfig.notion;
   }
 
   /**
@@ -211,6 +290,14 @@ export class ConfigService {
   }
 
   /**
+   * Get user-specific AI configuration
+   */
+  async getUserAIConfig() {
+    const userConfig = await this.getUserConfig();
+    return userConfig.ai;
+  }
+
+  /**
    * Get sync configuration
    */
   getSyncConfig() {
@@ -218,9 +305,25 @@ export class ConfigService {
   }
 
   /**
+   * Get user-specific sync configuration
+   */
+  async getUserSyncConfig() {
+    const userConfig = await this.getUserConfig();
+    return userConfig.sync;
+  }
+
+  /**
    * Get export configuration
    */
   getExportConfig() {
     return this.config.export;
+  }
+
+  /**
+   * Get user-specific export configuration
+   */
+  async getUserExportConfig() {
+    const userConfig = await this.getUserConfig();
+    return userConfig.export;
   }
 }
