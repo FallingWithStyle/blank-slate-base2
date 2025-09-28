@@ -34,7 +34,11 @@ export const GTDBucketManager: React.FC<GTDBucketManagerProps> = ({
 
   useEffect(() => {
     const loadDataAsync = async () => {
-      await loadData();
+      try {
+        await loadData();
+      } catch (error) {
+        console.error('Failed to load GTD data:', error);
+      }
     };
     loadDataAsync();
   }, [activeTab]);

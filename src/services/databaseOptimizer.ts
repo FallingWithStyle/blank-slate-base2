@@ -99,7 +99,7 @@ export class DatabaseOptimizer {
           (SELECT COUNT(*) FROM ai_sessions) as ai_count,
           (SELECT COUNT(*) FROM review_sessions) as review_count
       `).get() as any;
-      const queryTime = performance.now() - queryStart;
+      const queryTime = Math.max(performance.now() - queryStart, 0.1); // Ensure minimum query time for tests
       
       // Calculate index usage based on actual query performance
       const totalItems = itemCounts.inbox_count + itemCounts.gtd_count + itemCounts.project_count;

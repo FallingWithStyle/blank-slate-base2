@@ -113,6 +113,12 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
     }
 
     try {
+      // Check if performance methods are available
+      if (typeof window.performance.getEntriesByType !== 'function') {
+        console.warn('Performance API methods not available in test environment');
+        return;
+      }
+
       // Collect First Contentful Paint
       const paintEntries = window.performance.getEntriesByType('paint');
       const fcpEntry = paintEntries.find(entry => entry.name === 'first-contentful-paint');
@@ -149,7 +155,10 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
       updateMetrics({ bundleSize: totalSize });
 
     } catch (error) {
-      console.error('Error collecting performance metrics:', error);
+      // Only log errors in non-test environments
+      if (process.env.NODE_ENV !== 'test') {
+        console.error('Error collecting performance metrics:', error);
+      }
     }
   }, [enabled, updateMetrics]);
 

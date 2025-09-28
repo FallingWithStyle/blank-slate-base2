@@ -34,10 +34,14 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
 
   useEffect(() => {
     const loadData = async () => {
-      await Promise.all([
-        loadSyncStatus(),
-        loadOptimizationMetrics()
-      ]);
+      try {
+        await Promise.all([
+          loadSyncStatus(),
+          loadOptimizationMetrics()
+        ]);
+      } catch (error) {
+        console.error('Failed to load dashboard data:', error);
+      }
     };
     loadData();
   }, []);

@@ -20,7 +20,11 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
 
   useEffect(() => {
     const loadData = async () => {
-      await loadUnprocessedItems();
+      try {
+        await loadUnprocessedItems();
+      } catch (error) {
+        console.error('Failed to load unprocessed items:', error);
+      }
     };
     loadData();
   }, []);
