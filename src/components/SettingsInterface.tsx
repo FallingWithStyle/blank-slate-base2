@@ -58,23 +58,6 @@ export const SettingsInterface: React.FC<SettingsInterfaceProps> = ({
     }
   };
 
-  const handleNotionSettingsSave = async (settings: {
-    apiKey: string;
-    databaseId: string;
-    workspaceId: string;
-    gtdDatabaseId?: string;
-    projectsDatabaseId?: string;
-    isEnabled: boolean;
-  }) => {
-    try {
-      await userSettingsService.setNotionSettings(settings);
-      await loadUserData();
-      onSettingsChange?.();
-      showMessage('success', 'Notion integration updated successfully');
-    } catch (error) {
-      showMessage('error', `Failed to update Notion settings: ${error}`);
-    }
-  };
 
   const handleAISettingsSave = async (settings: {
     enabled: boolean;

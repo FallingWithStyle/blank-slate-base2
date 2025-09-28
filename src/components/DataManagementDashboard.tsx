@@ -4,7 +4,8 @@ import { CloudSyncService } from '@/services/cloudSyncService';
 import { DataExportService } from '@/services/dataExportService';
 import { DataMigrationService } from '@/services/dataMigrationService';
 import { DatabaseOptimizer } from '@/services/databaseOptimizer';
-import { SyncStatus, ExportOptions } from '@/services/cloudSyncService';
+import { SyncStatus } from '@/services/cloudSyncService';
+import { ExportOptions } from '@/services/dataExportService';
 
 interface DataManagementDashboardProps {
   databaseService: BrowserDatabaseService;
@@ -46,7 +47,8 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
           status: 'disabled',
           lastSync: new Date(),
           itemsPending: 0,
-          conflicts: 0
+          conflictsCount: 0,
+          nextSync: new Date()
         });
       }
     } catch (error) {

@@ -83,7 +83,7 @@ export const GridItem: React.FC<GridItemProps> = ({
     // Responsive span will be handled by CSS classes
     Object.entries(span).forEach(([breakpoint, value]) => {
       if (value) {
-        itemStyle[`--grid-span-${breakpoint}` as any] = value;
+        (itemStyle as any)[`--grid-span-${breakpoint}`] = value;
       }
     });
   }
@@ -95,7 +95,7 @@ export const GridItem: React.FC<GridItemProps> = ({
       // Responsive start will be handled by CSS classes
       Object.entries(start).forEach(([breakpoint, value]) => {
         if (value) {
-          itemStyle[`--grid-start-${breakpoint}` as any] = value;
+          (itemStyle as any)[`--grid-start-${breakpoint}`] = value;
         }
       });
     }

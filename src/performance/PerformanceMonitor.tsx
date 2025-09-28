@@ -248,7 +248,7 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
 
 // Hook to access performance metrics
 export const usePerformanceMetrics = (): PerformanceMetrics | null => {
-  const [metrics, setMetrics] = useState<PerformanceMetrics | null>(null);
+  const [metrics] = useState<PerformanceMetrics | null>(null);
 
   useEffect(() => {
     // This would be connected to the PerformanceProvider context

@@ -11,8 +11,6 @@ import { ConfigService } from '@/services/configService';
 import { UserSettingsService } from '@/services/userSettingsService';
 import { CaptureInterface } from '@/components/CaptureInterface';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
-import { LazyLoader } from '@/performance/LazyLoader';
-import { Text, Spinner } from '@/design-system';
 
 // Lazy load heavy components
 const ProcessingInterface = lazy(() => import('@/components/ProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
@@ -22,20 +20,17 @@ const AnalyticsDashboard = lazy(() => import('@/components/AnalyticsDashboard').
 const DataManagementDashboard = lazy(() => import('@/components/DataManagementDashboard').then(module => ({ default: module.DataManagementDashboard })));
 const SettingsInterface = lazy(() => import('@/components/SettingsInterface').then(module => ({ default: module.SettingsInterface })));
 import { InboxItem } from '@/types';
-import { AIModelConfig } from '@/types/ai';
 import { 
   Container, 
   Stack, 
   Button, 
   Text, 
   Card, 
-  CardContent,
-  useTheme 
+  CardContent
 } from '@/design-system';
 import './App.css';
 
 function App() {
-  const { theme } = useTheme();
   const [configService] = useState(() => new ConfigService());
   
   const [databaseService] = useState(() => {
@@ -45,7 +40,13 @@ function App() {
 
   const [aiService] = useState(() => {
     const aiConfig = configService.getAIConfig();
-    return new AIService(aiConfig);
+    return new AIService({
+      modelPath: aiConfig.modelPath,
+      modelType: aiConfig.modelType as 'llama' | 'llama-hub' | 'local-service',
+      maxTokens: aiConfig.maxTokens,
+      temperature: aiConfig.temperature,
+      enabled: aiConfig.enabled
+    });
   });
 
   const [reviewService] = useState(() => 
@@ -80,7 +81,7 @@ function App() {
   );
 
   const [userSettingsService] = useState(() => 
-    new UserSettingsService(databaseService)
+    new UserSettingsService(databaseService as any)
   );
 
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
@@ -202,56 +203,56 @@ function App() {
         </Text>
         <Stack direction="row" spacing="sm" wrap>
           <Button
-            variant={currentView === 'capture' ? 'primary' : 'outline'}
+            variant={currentView === 'capture' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('capture')}
           >
             Capture
           </Button>
           <Button
-            variant={currentView === 'inbox' ? 'primary' : 'outline'}
+            variant={currentView === 'inbox' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('inbox')}
           >
             Inbox ({inboxItems.length})
           </Button>
           <Button
-            variant={currentView === 'processing' ? 'primary' : 'outline'}
+            variant={currentView === 'processing' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('processing')}
           >
             Process ({unprocessedCount})
           </Button>
           <Button
-            variant={currentView === 'daily-review' ? 'primary' : 'outline'}
+            variant={currentView === 'daily-review' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('daily-review')}
           >
             Daily Review
           </Button>
           <Button
-            variant={currentView === 'weekly-review' ? 'primary' : 'outline'}
+            variant={currentView === 'weekly-review' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('weekly-review')}
           >
             Weekly Review
           </Button>
           <Button
-            variant={currentView === 'analytics' ? 'primary' : 'outline'}
+            variant={currentView === 'analytics' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('analytics')}
           >
             Analytics
           </Button>
           <Button
-            variant={currentView === 'data-management' ? 'primary' : 'outline'}
+            variant={currentView === 'data-management' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('data-management')}
           >
             Data Management
           </Button>
           <Button
-            variant={currentView === 'settings' ? 'primary' : 'outline'}
+            variant={currentView === 'settings' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setCurrentView('settings')}
           >
@@ -319,7 +320,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading processing interface...</Text>
                   </Stack>
                 </CardContent>
@@ -337,7 +337,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading daily review...</Text>
                   </Stack>
                 </CardContent>
@@ -355,7 +354,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading weekly review...</Text>
                   </Stack>
                 </CardContent>
@@ -373,7 +371,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading analytics dashboard...</Text>
                   </Stack>
                 </CardContent>
@@ -390,7 +387,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading data management...</Text>
                   </Stack>
                 </CardContent>
@@ -411,7 +407,6 @@ function App() {
               <Card variant="elevated" padding="lg">
                 <CardContent>
                   <Stack align="center" spacing="md">
-                    <Spinner size="lg" />
                     <Text color="secondary">Loading settings...</Text>
                   </Stack>
                 </CardContent>

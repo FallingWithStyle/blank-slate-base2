@@ -21,7 +21,7 @@ export class BrowserDatabaseService {
     this.config = config;
     this.cache = new CacheManager({
       maxSize: 1000,
-      ttl: 5 * 60 * 1000, // 5 minutes
+      defaultTTL: 5 * 60 * 1000, // 5 minutes
       strategy: 'lru'
     });
     this.initializeStorage();
@@ -42,7 +42,7 @@ export class BrowserDatabaseService {
     }
   }
 
-  private getData(): any {
+  public getData(): any {
     if (typeof window === 'undefined') return { inboxItems: [], gtdItems: [], projects: [] };
     
     const data = localStorage.getItem(this.storageKey);
@@ -85,7 +85,7 @@ export class BrowserDatabaseService {
     return parsed;
   }
 
-  private saveData(data: any): void {
+  public saveData(data: any): void {
     if (typeof window === 'undefined') return;
     
     localStorage.setItem(this.storageKey, JSON.stringify(data));

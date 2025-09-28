@@ -1,6 +1,6 @@
 import { BrowserDatabaseService } from './browserDatabase';
-import { NotionService, NotionConfig } from './notionService';
-import { GTDItem, Project, GTDCategory } from '@/types';
+import { NotionService } from './notionService';
+import { GTDItem, GTDCategory } from '@/types';
 
 export interface SyncResult {
   success: boolean;
@@ -21,7 +21,7 @@ export interface SyncConflict {
 
 export interface SyncStatus {
   lastSync: Date;
-  status: 'synced' | 'pending' | 'conflict' | 'error';
+  status: 'synced' | 'pending' | 'conflict' | 'error' | 'disabled';
   itemsPending: number;
   conflictsCount: number;
   nextSync: Date;

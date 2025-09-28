@@ -6,7 +6,22 @@ import { PerformanceProvider } from '@/performance/PerformanceProvider';
 // Mock performance API
 const mockPerformance = {
   now: jest.fn(() => Date.now()),
-  getEntriesByType: jest.fn(() => []),
+  getEntriesByType: jest.fn((type) => {
+    if (type === 'paint') {
+      return [
+        { name: 'first-contentful-paint', startTime: 1000 },
+        { name: 'largest-contentful-paint', startTime: 2000 }
+      ];
+    }
+    if (type === 'navigation') {
+      return [{
+        responseStart: 100,
+        requestStart: 0,
+        name: 'navigation'
+      }];
+    }
+    return [];
+  }),
   getEntriesByName: jest.fn(() => []),
   mark: jest.fn(),
   measure: jest.fn(),
@@ -18,6 +33,22 @@ const mockPerformance = {
     jsHeapSizeLimit: 200 * 1024 * 1024, // 200MB
   },
 };
+
+// Apply the mock to window.performance
+Object.defineProperty(window, 'performance', {
+  value: mockPerformance,
+  writable: true,
+});
+
+// Also add memory property directly to performance
+Object.defineProperty(mockPerformance, 'memory', {
+  value: {
+    usedJSHeapSize: 50 * 1024 * 1024, // 50MB
+    totalJSHeapSize: 100 * 1024 * 1024, // 100MB
+    jsHeapSizeLimit: 200 * 1024 * 1024, // 200MB
+  },
+  writable: true,
+});
 
 // Mock PerformanceObserver
 const mockPerformanceObserver = jest.fn();
@@ -83,7 +114,7 @@ describe('PerformanceMonitor', () => {
   });
 
   describe('Performance Metrics Collection', () => {
-    it('should collect Core Web Vitals metrics', () => {
+    it('should collect Core Web Vitals metrics', async () => {
       // Mock paint entries
       mockPerformance.getEntriesByType.mockReturnValue([
         {
@@ -105,11 +136,14 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
+      // Wait for the metrics to be collected
+      await screen.findByTestId('fcp');
+      
       expect(screen.getByTestId('fcp')).toHaveTextContent('1000');
       expect(screen.getByTestId('lcp')).toHaveTextContent('2000');
     });
 
-    it('should collect memory usage metrics', () => {
+    it('should collect memory usage metrics', async () => {
       render(
         <PerformanceProvider>
           <PerformanceMonitor />
@@ -117,6 +151,9 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
+      // Wait for the metrics to be collected
+      await screen.findByTestId('memory');
+      
       expect(screen.getByTestId('memory')).toHaveTextContent('50');
     });
 

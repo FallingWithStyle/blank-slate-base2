@@ -25,7 +25,7 @@ export const KeyboardNavigationProvider: React.FC<KeyboardNavigationProviderProp
   const arrowNavigationRef = useRef<Map<HTMLElement, () => void>>(new Map());
   const escapeHandlersRef = useRef<Set<() => void>>(new Set());
 
-  const registerKeyHandler = useCallback((key: string, handler: () => void, element?: HTMLElement) => {
+  const registerKeyHandler = useCallback((key: string, handler: () => void, _element?: HTMLElement) => {
     if (!keyHandlersRef.current.has(key)) {
       keyHandlersRef.current.set(key, new Set());
     }
@@ -110,7 +110,7 @@ export const KeyboardNavigationProvider: React.FC<KeyboardNavigationProviderProp
     };
   }, []);
 
-  const registerEscapeHandler = useCallback((handler: () => void, element?: HTMLElement) => {
+  const registerEscapeHandler = useCallback((handler: () => void, _element?: HTMLElement) => {
     escapeHandlersRef.current.add(handler);
 
     const cleanup = () => {

@@ -8,7 +8,6 @@ import {
   CardContent, 
   CardFooter, 
   Button, 
-  Input, 
   Text, 
   Stack 
 } from '@/design-system';
@@ -159,20 +158,20 @@ export const CaptureInterface: React.FC<CaptureInterfaceProps> = ({
         </Text>
         <Stack direction="row" spacing="sm">
           <Button
-            variant={isListening ? 'primary' : 'outline'}
+            variant={isListening ? 'primary' : 'secondary'}
             size="sm"
             onClick={handleVoiceToggle}
             disabled={!isVoiceSupported}
-            title={isVoiceSupported ? 'Toggle voice input' : 'Voice not supported'}
+            aria-label={isVoiceSupported ? 'Toggle voice input' : 'Voice not supported'}
           >
             {isListening ? '🎤 Listening...' : '🎤 Voice'}
           </Button>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={handleClear}
             disabled={!state.currentContent}
-            title="Clear content (Cmd+K)"
+            aria-label="Clear content (Cmd+K)"
           >
             Clear
           </Button>
@@ -181,7 +180,7 @@ export const CaptureInterface: React.FC<CaptureInterfaceProps> = ({
             size="sm"
             onClick={handleSave}
             disabled={!state.currentContent.trim()}
-            title="Save item (Cmd+Enter)"
+            aria-label="Save item (Cmd+Enter)"
           >
             Save
           </Button>

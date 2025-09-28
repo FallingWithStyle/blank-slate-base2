@@ -1,5 +1,4 @@
 import React from 'react';
-import { designTokens } from '@/design-system/tokens';
 import './Button.css';
 
 export interface ButtonProps {

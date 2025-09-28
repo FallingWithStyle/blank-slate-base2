@@ -139,13 +139,14 @@ describe('App Component Migration', () => {
     expect(screen.getByTestId('capture-interface')).toBeInTheDocument();
   });
 
-  it('should render inbox view when clicked', () => {
+  it('should render inbox view when clicked', async () => {
     renderApp();
     
     const inboxButton = screen.getByText('Inbox (0)');
     inboxButton.click();
     
-    expect(screen.getByText('Inbox Items')).toBeInTheDocument();
+    // Wait for the state change to take effect
+    await screen.findByText('Inbox Items');
     expect(screen.getByText('No items in inbox')).toBeInTheDocument();
   });
 });

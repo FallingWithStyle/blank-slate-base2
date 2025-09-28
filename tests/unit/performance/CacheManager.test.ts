@@ -71,20 +71,20 @@ describe('CacheManager', () => {
     it('should evict least recently used items when cache is full', () => {
       const config: CacheConfig = {
         maxSize: 2,
-        strategy: 'memory',
+        strategy: 'lru',
       };
 
       const limitedCache = new CacheManager(config);
 
       // Add 3 items to a cache with max size 2
-      limitedCache.set('key1', 'value1');
-      limitedCache.set('key2', 'value2');
-      limitedCache.set('key3', 'value3');
+      limitedCache.set('key1', 'value1', { strategy: 'lru' });
+      limitedCache.set('key2', 'value2', { strategy: 'lru' });
+      limitedCache.set('key3', 'value3', { strategy: 'lru' });
 
       // key1 should be evicted
-      expect(limitedCache.get('key1', { strategy: 'memory' })).toBeNull();
-      expect(limitedCache.get('key2', { strategy: 'memory' })).toBe('value2');
-      expect(limitedCache.get('key3', { strategy: 'memory' })).toBe('value3');
+      expect(limitedCache.get('key1', { strategy: 'lru' })).toBeNull();
+      expect(limitedCache.get('key2', { strategy: 'lru' })).toBe('value2');
+      expect(limitedCache.get('key3', { strategy: 'lru' })).toBe('value3');
     });
 
     it('should update access time on get operations', () => {
@@ -265,15 +265,15 @@ describe('CacheManager', () => {
     it('should respect max size configuration', () => {
       const config: CacheConfig = {
         maxSize: 1,
-        strategy: 'memory',
+        strategy: 'lru',
       };
 
       const limitedCache = new CacheManager(config);
-      limitedCache.set('key1', 'value1');
-      limitedCache.set('key2', 'value2');
+      limitedCache.set('key1', 'value1', { strategy: 'lru' });
+      limitedCache.set('key2', 'value2', { strategy: 'lru' });
 
-      expect(limitedCache.get('key1', { strategy: 'memory' })).toBeNull();
-      expect(limitedCache.get('key2', { strategy: 'memory' })).toBe('value2');
+      expect(limitedCache.get('key1', { strategy: 'lru' })).toBeNull();
+      expect(limitedCache.get('key2', { strategy: 'lru' })).toBe('value2');
     });
 
     it('should respect default TTL configuration', (done) => {

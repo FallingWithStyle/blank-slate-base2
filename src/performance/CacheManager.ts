@@ -438,20 +438,4 @@ export class CacheManager {
     this.stats.memory.size = this.memoryCache.size;
   }
 
-  private evictLRU(): void {
-    let oldestKey = '';
-    let oldestTime = Date.now();
-
-    for (const [key, entry] of this.memoryCache.entries()) {
-      if (entry.lastAccessed < oldestTime) {
-        oldestTime = entry.lastAccessed;
-        oldestKey = key;
-      }
-    }
-
-    if (oldestKey) {
-      this.memoryCache.delete(oldestKey);
-      this.stats.memory.evictions++;
-    }
-  }
 }

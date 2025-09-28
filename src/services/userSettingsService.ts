@@ -34,6 +34,12 @@ export interface UserPreferences {
   voiceEnabled: boolean;
   aiEnabled: boolean;
   syncEnabled: boolean;
+  aiModelType?: string;
+  aiMaxTokens?: number;
+  aiTemperature?: number;
+  syncInterval?: number;
+  syncRetryAttempts?: number;
+  syncRetryDelay?: number;
   notifications: {
     desktop: boolean;
     email: boolean;
@@ -306,10 +312,10 @@ export class UserSettingsService {
       await this.setUserPreference('aiModelType', settings.modelType);
     }
     if (settings.maxTokens) {
-      await this.setUserPreference('aiMaxTokens', settings.maxTokens, 'number');
+      await this.setUserPreference('aiMaxTokens', settings.maxTokens);
     }
     if (settings.temperature) {
-      await this.setUserPreference('aiTemperature', settings.temperature, 'number');
+      await this.setUserPreference('aiTemperature', settings.temperature);
     }
   }
 
@@ -344,13 +350,13 @@ export class UserSettingsService {
     await this.setUserPreference('syncEnabled', settings.enabled);
     
     if (settings.interval) {
-      await this.setUserPreference('syncInterval', settings.interval, 'number');
+      await this.setUserPreference('syncInterval', settings.interval);
     }
     if (settings.retryAttempts) {
-      await this.setUserPreference('syncRetryAttempts', settings.retryAttempts, 'number');
+      await this.setUserPreference('syncRetryAttempts', settings.retryAttempts);
     }
     if (settings.retryDelay) {
-      await this.setUserPreference('syncRetryDelay', settings.retryDelay, 'number');
+      await this.setUserPreference('syncRetryDelay', settings.retryDelay);
     }
   }
 

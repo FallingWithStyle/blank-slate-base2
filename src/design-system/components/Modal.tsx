@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { designTokens } from '../tokens';
 import './Modal.css';
 
 export interface ModalProps {

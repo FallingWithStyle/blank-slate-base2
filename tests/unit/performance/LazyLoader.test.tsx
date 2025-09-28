@@ -11,14 +11,6 @@ const SlowComponent = ({ name }: { name: string }) => {
 
 // Mock dynamic imports
 const mockImport = jest.fn();
-jest.mock('react', () => ({
-  ...jest.requireActual('react'),
-  lazy: (importFn: () => Promise<any>) => {
-    const LazyComponent = () => <div>Lazy Component</div>;
-    LazyComponent.displayName = 'LazyComponent';
-    return LazyComponent;
-  },
-}));
 
 // Mock IntersectionObserver
 const mockIntersectionObserver = jest.fn();
@@ -88,8 +80,11 @@ describe('LazyLoader', () => {
     });
 
     it('should show fallback during loading', () => {
+      // Create a promise that never resolves to test loading state
+      const neverResolvingPromise = new Promise(() => {});
+      
       const LazyTestComponent = LazyLoader.createLazyComponent(
-        () => new Promise(() => {}), // Never resolves
+        () => neverResolvingPromise,
         { name: 'TestComponent' }
       );
 
@@ -99,6 +94,7 @@ describe('LazyLoader', () => {
         </Suspense>
       );
 
+      // The Suspense fallback should be shown
       expect(screen.getByTestId('loading')).toBeInTheDocument();
     });
   });
@@ -218,8 +214,10 @@ describe('LazyLoader', () => {
 
       render(<LazyDataComponent name="Data Test" />);
 
+      // Should show loading initially
       expect(screen.getByTestId('loading')).toBeInTheDocument();
       
+      // Wait for data to load
       await waitFor(() => {
         expect(screen.getByTestId('test-component')).toBeInTheDocument();
         expect(dataLoader).toHaveBeenCalled();

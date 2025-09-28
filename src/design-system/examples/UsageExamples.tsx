@@ -9,7 +9,6 @@ import {
   Card,
   CardHeader,
   CardContent,
-  CardFooter,
   Modal,
   ModalHeader,
   ModalContent,

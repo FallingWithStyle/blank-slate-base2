@@ -87,7 +87,7 @@ export class LazyLoader {
       }
     });
 
-    const WrappedComponent: ComponentType<T> = (props: T) => {
+    const WrappedComponent: ComponentType<any> = (props: any) => {
       const [error, setError] = useState<Error | null>(null);
 
       const retry = useCallback(() => {
@@ -138,11 +138,11 @@ export class LazyLoader {
   static withIntersectionObserver<T = any>(
     Component: ComponentType<T>,
     options: IntersectionObserverOptions = {}
-  ): ComponentType<T> {
+  ): ComponentType<any> {
     const { rootMargin = '50px', threshold = 0.1, debounce: debounceMs = 100 } = options;
 
-    return (props: T) => {
-      const [isIntersecting, setIsIntersecting] = useState(false);
+    return (props: any) => {
+      const [, setIsIntersecting] = useState(false);
       const [hasIntersected, setHasIntersected] = useState(false);
       const elementRef = useRef<HTMLDivElement>(null);
 
@@ -192,7 +192,7 @@ export class LazyLoader {
     dataLoader: () => Promise<D>,
     options: DataLoaderOptions
   ): ComponentType<T> {
-    const { name, cache = true, retry: maxRetries = 3, timeout = 5000 } = options;
+    const { name, retry: maxRetries = 3, timeout = 5000 } = options;
 
     return (props: T) => {
       const [data, setData] = useState<D | null>(null);
@@ -259,9 +259,9 @@ export class LazyLoader {
     const { src, alt, placeholder, className, style, onLoad, onError } = options;
 
     return () => {
-      const [isLoaded, setIsLoaded] = useState(false);
+      const [, setIsLoaded] = useState(false);
       const [isInView, setIsInView] = useState(false);
-      const [error, setError] = useState<Error | null>(null);
+      const [, setError] = useState<Error | null>(null);
       const imgRef = useRef<HTMLImageElement>(null);
 
       useEffect(() => {
