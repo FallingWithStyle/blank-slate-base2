@@ -2,6 +2,9 @@ import React, { act } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
+import { ThemeProvider } from '@/design-system/theme/ThemeProvider';
+import { AccessibilityProvider } from '@/design-system/accessibility/AccessibilityProvider';
+import { PerformanceProvider } from '@/performance/PerformanceProvider';
 
 // Mock all services
 jest.mock('@/services/configService', () => ({
@@ -24,6 +27,11 @@ jest.mock('@/services/configService', () => ({
       workspaceId: 'test-workspace-id',
       gtdDatabaseId: 'test-gtd-database-id',
       projectsDatabaseId: 'test-projects-database-id'
+    }),
+    getSyncConfig: () => ({
+      enabled: false,
+      interval: 30000,
+      autoSync: false
     })
   }))
 }));
@@ -149,6 +157,19 @@ jest.mock('@/services/voiceRecognition', () => ({
   })),
 }));
 
+// Helper function to render App with all providers
+const renderApp = () => {
+  return render(
+    <PerformanceProvider>
+      <ThemeProvider>
+        <AccessibilityProvider>
+          <App />
+        </AccessibilityProvider>
+      </ThemeProvider>
+    </PerformanceProvider>
+  );
+};
+
 describe('Capture Flow Integration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -158,7 +179,7 @@ describe('Capture Flow Integration', () => {
     const user = userEvent.setup();
     
     await act(async () => {
-      render(<App />);
+      renderApp();
     });
 
     // Wait for the capture interface to load
@@ -193,7 +214,7 @@ describe('Capture Flow Integration', () => {
     const user = userEvent.setup();
     
     await act(async () => {
-      render(<App />);
+      renderApp();
     });
 
     // Wait for the capture interface to load
@@ -219,7 +240,7 @@ describe('Capture Flow Integration', () => {
     const user = userEvent.setup();
     
     await act(async () => {
-      render(<App />);
+      renderApp();
     });
 
     // Wait for the capture interface to load

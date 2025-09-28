@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import App from '@/App';
 import { ThemeProvider } from '@/design-system/theme/ThemeProvider';
 import { AccessibilityProvider } from '@/design-system/accessibility/AccessibilityProvider';
+import { PerformanceProvider } from '@/performance/PerformanceProvider';
 
 // Mock the services
 jest.mock('@/services/browserDatabase', () => ({
@@ -98,13 +99,22 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </ThemeProvider>
 );
 
+// Helper function to render App with all providers
+const renderApp = () => {
+  return render(
+    <PerformanceProvider>
+      <ThemeProvider>
+        <AccessibilityProvider>
+          <App />
+        </AccessibilityProvider>
+      </ThemeProvider>
+    </PerformanceProvider>
+  );
+};
+
 describe('App Component Migration', () => {
   it('should render with design system components', () => {
-    render(
-      <TestWrapper>
-        <App />
-      </TestWrapper>
-    );
+    renderApp();
 
     // Check if the main app structure is rendered
     expect(screen.getByText('Lucce')).toBeInTheDocument();
@@ -130,11 +140,7 @@ describe('App Component Migration', () => {
   });
 
   it('should render inbox view when clicked', () => {
-    render(
-      <TestWrapper>
-        <App />
-      </TestWrapper>
-    );
+    renderApp();
     
     const inboxButton = screen.getByText('Inbox (0)');
     inboxButton.click();

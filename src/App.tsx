@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserDatabaseService } from '@/services/browserDatabase';
 import { AIService } from '@/services/aiService';
 import { ReviewService } from '@/services/reviewService';
@@ -10,13 +10,17 @@ import { NotionService } from '@/services/notionService';
 import { ConfigService } from '@/services/configService';
 import { UserSettingsService } from '@/services/userSettingsService';
 import { CaptureInterface } from '@/components/CaptureInterface';
-import { ProcessingInterface } from '@/components/ProcessingInterface';
-import { DailyReviewInterface } from '@/components/DailyReviewInterface';
-import { WeeklyReviewDashboard } from '@/components/WeeklyReviewDashboard';
-import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
-import { DataManagementDashboard } from '@/components/DataManagementDashboard';
-import { SettingsInterface } from '@/components/SettingsInterface';
 import { SyncStatusIndicator } from '@/components/SyncStatusIndicator';
+import { LazyLoader } from '@/performance/LazyLoader';
+import { Text, Spinner } from '@/design-system';
+
+// Lazy load heavy components
+const ProcessingInterface = lazy(() => import('@/components/ProcessingInterface').then(module => ({ default: module.ProcessingInterface })));
+const DailyReviewInterface = lazy(() => import('@/components/DailyReviewInterface').then(module => ({ default: module.DailyReviewInterface })));
+const WeeklyReviewDashboard = lazy(() => import('@/components/WeeklyReviewDashboard').then(module => ({ default: module.WeeklyReviewDashboard })));
+const AnalyticsDashboard = lazy(() => import('@/components/AnalyticsDashboard').then(module => ({ default: module.AnalyticsDashboard })));
+const DataManagementDashboard = lazy(() => import('@/components/DataManagementDashboard').then(module => ({ default: module.DataManagementDashboard })));
+const SettingsInterface = lazy(() => import('@/components/SettingsInterface').then(module => ({ default: module.SettingsInterface })));
 import { InboxItem } from '@/types';
 import { AIModelConfig } from '@/types/ai';
 import { 
@@ -311,50 +315,116 @@ function App() {
           )}
 
           {currentView === 'processing' && (
-            <ProcessingInterface
-              databaseService={databaseService}
-              aiService={aiService}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading processing interface...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <ProcessingInterface
+                databaseService={databaseService}
+                aiService={aiService}
+              />
+            </Suspense>
           )}
 
           {currentView === 'daily-review' && (
-            <DailyReviewInterface
-              databaseService={databaseService}
-              reviewService={reviewService}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading daily review...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <DailyReviewInterface
+                databaseService={databaseService}
+                reviewService={reviewService}
+              />
+            </Suspense>
           )}
 
           {currentView === 'weekly-review' && (
-            <WeeklyReviewDashboard
-              databaseService={databaseService}
-              reviewService={reviewService}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading weekly review...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <WeeklyReviewDashboard
+                databaseService={databaseService}
+                reviewService={reviewService}
+              />
+            </Suspense>
           )}
 
           {currentView === 'analytics' && (
-            <AnalyticsDashboard
-              reviewService={reviewService}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading analytics dashboard...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <AnalyticsDashboard
+                reviewService={reviewService}
+              />
+            </Suspense>
           )}
 
           {currentView === 'data-management' && (
-            <DataManagementDashboard
-              databaseService={databaseService}
-              syncService={cloudSyncService}
-              exportService={dataExportService}
-              migrationService={dataMigrationService}
-              optimizerService={databaseOptimizer}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading data management...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <DataManagementDashboard
+                databaseService={databaseService}
+                syncService={cloudSyncService}
+                exportService={dataExportService}
+                migrationService={dataMigrationService}
+                optimizerService={databaseOptimizer}
+              />
+            </Suspense>
           )}
 
           {currentView === 'settings' && (
-            <SettingsInterface
-              userSettingsService={userSettingsService}
-              onSettingsChange={() => {
-                // Reload services with new settings
-                loadSyncStatus();
-              }}
-            />
+            <Suspense fallback={
+              <Card variant="elevated" padding="lg">
+                <CardContent>
+                  <Stack align="center" spacing="md">
+                    <Spinner size="lg" />
+                    <Text color="secondary">Loading settings...</Text>
+                  </Stack>
+                </CardContent>
+              </Card>
+            }>
+              <SettingsInterface
+                userSettingsService={userSettingsService}
+                onSettingsChange={() => {
+                  // Reload services with new settings
+                  loadSyncStatus();
+                }}
+              />
+            </Suspense>
           )}
         </Container>
       </main>

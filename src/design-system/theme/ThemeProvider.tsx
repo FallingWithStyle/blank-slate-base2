@@ -46,8 +46,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
           return;
         }
 
-        // Fall back to system preference
-        if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // Check for high contrast mode preference
+        if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-contrast: high)').matches) {
+          setThemeState('highContrast');
+        } else if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           setThemeState('dark');
         } else {
           setThemeState('light');

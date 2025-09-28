@@ -10,13 +10,20 @@ import {
   TrendDataPoint,
   ReviewType 
 } from '@/types/review';
+import { CacheManager } from '@/performance/CacheManager';
 
 export class BrowserDatabaseService {
   private config: DatabaseConfig;
   private storageKey = 'lucce-database';
+  private cache: CacheManager;
 
   constructor(config: DatabaseConfig) {
     this.config = config;
+    this.cache = new CacheManager({
+      maxSize: 1000,
+      ttl: 5 * 60 * 1000, // 5 minutes
+      strategy: 'lru'
+    });
     this.initializeStorage();
   }
 
@@ -107,10 +114,19 @@ export class BrowserDatabaseService {
   }
 
   async getInboxItems(limit = 50, offset = 0): Promise<InboxItem[]> {
+    const cacheKey = `inbox-items-${limit}-${offset}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached) {
+      return cached as InboxItem[];
+    }
+    
     const data = this.getData();
-    return data.inboxItems
+    const items = data.inboxItems
       .filter((item: InboxItem) => item.status === 'unprocessed')
       .slice(offset, offset + limit);
+    
+    this.cache.set(cacheKey, items);
+    return items;
   }
 
   async updateInboxItem(id: string, updates: Partial<InboxItem>): Promise<void> {
@@ -124,6 +140,9 @@ export class BrowserDatabaseService {
         modifiedAt: new Date(),
       };
       this.saveData(data);
+      
+      // Invalidate inbox items cache
+      this.cache.deletePattern('inbox-items-*');
     }
   }
 

@@ -16,7 +16,7 @@ export interface CacheStrategy {
 export interface CacheConfig {
   maxSize?: number;
   defaultTTL?: number;
-  strategy?: 'memory' | 'localStorage' | 'sessionStorage';
+  strategy?: 'memory' | 'localStorage' | 'sessionStorage' | 'lru';
   strategies?: Record<string, CacheStrategy>;
 }
 
@@ -87,6 +87,15 @@ export class CacheManager {
       set: (key: string, value: any, ttl?: number) => this.setInSessionStorage(key, value, ttl),
       delete: (key: string) => this.deleteFromSessionStorage(key),
       clear: () => this.clearSessionStorage(),
+    });
+
+    // LRU strategy (uses memory with LRU eviction)
+    this.strategies.set('lru', {
+      name: 'lru',
+      get: (key: string) => this.getFromMemory(key),
+      set: (key: string, value: any, ttl?: number) => this.setInMemoryWithLRU(key, value, ttl),
+      delete: (key: string) => this.deleteFromMemory(key),
+      clear: () => this.clearMemory(),
     });
 
     // Add custom strategies
@@ -394,5 +403,55 @@ export class CacheManager {
 
   public removeStrategy(name: string): boolean {
     return this.strategies.delete(name);
+  }
+
+  public deletePattern(pattern: string): void {
+    const regex = new RegExp(pattern.replace(/\*/g, '.*'));
+    const keysToDelete: string[] = [];
+    
+    // Find keys matching the pattern
+    for (const key of this.memoryCache.keys()) {
+      if (regex.test(key)) {
+        keysToDelete.push(key);
+      }
+    }
+    
+    // Delete matching keys
+    keysToDelete.forEach(key => this.deleteFromMemory(key));
+  }
+
+  private setInMemoryWithLRU(key: string, value: any, ttl?: number): void {
+    const now = Date.now();
+    const entry: CacheEntry = {
+      data: value,
+      timestamp: now,
+      ttl: ttl || this.config.defaultTTL,
+      lastAccessed: now,
+    };
+
+    // Check if we need to evict
+    if (this.memoryCache.size >= this.config.maxSize) {
+      this.evictLRU();
+    }
+
+    this.memoryCache.set(key, entry);
+    this.stats.memory.size = this.memoryCache.size;
+  }
+
+  private evictLRU(): void {
+    let oldestKey = '';
+    let oldestTime = Date.now();
+
+    for (const [key, entry] of this.memoryCache.entries()) {
+      if (entry.lastAccessed < oldestTime) {
+        oldestTime = entry.lastAccessed;
+        oldestKey = key;
+      }
+    }
+
+    if (oldestKey) {
+      this.memoryCache.delete(oldestKey);
+      this.stats.memory.evictions++;
+    }
   }
 }
