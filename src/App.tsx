@@ -81,7 +81,7 @@ function App() {
   );
 
   const [userSettingsService] = useState(() => 
-    new UserSettingsService(databaseService as any)
+    new UserSettingsService(databaseService)
   );
 
   const [inboxItems, setInboxItems] = useState<InboxItem[]>([]);
@@ -317,13 +317,9 @@ function App() {
 
           {currentView === 'processing' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading processing interface...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading processing interface...</Text>
+              </div>
             }>
               <ProcessingInterface
                 databaseService={databaseService}
@@ -334,13 +330,9 @@ function App() {
 
           {currentView === 'daily-review' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading daily review...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading daily review...</Text>
+              </div>
             }>
               <DailyReviewInterface
                 databaseService={databaseService}
@@ -351,13 +343,9 @@ function App() {
 
           {currentView === 'weekly-review' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading weekly review...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading weekly review...</Text>
+              </div>
             }>
               <WeeklyReviewDashboard
                 databaseService={databaseService}
@@ -368,13 +356,9 @@ function App() {
 
           {currentView === 'analytics' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading analytics dashboard...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading analytics dashboard...</Text>
+              </div>
             }>
               <AnalyticsDashboard
                 reviewService={reviewService}
@@ -384,13 +368,9 @@ function App() {
 
           {currentView === 'data-management' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading data management...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading data management...</Text>
+              </div>
             }>
               <DataManagementDashboard
                 databaseService={databaseService}
@@ -404,13 +384,9 @@ function App() {
 
           {currentView === 'settings' && (
             <Suspense fallback={
-              <Card variant="elevated" padding="lg">
-                <CardContent>
-                  <Stack align="center" spacing="md">
-                    <Text color="secondary">Loading settings...</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
+              <div className="suspense-fallback">
+                <Text color="secondary">Loading settings...</Text>
+              </div>
             }>
               <SettingsInterface
                 userSettingsService={userSettingsService}

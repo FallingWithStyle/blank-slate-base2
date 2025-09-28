@@ -679,6 +679,218 @@ export class BrowserDatabaseService {
     return Math.round(((last - first) / first) * 100 * 100) / 100; // Round to 2 decimal places
   }
 
+  // User Account Management Methods
+  async createUserAccount(user: { id: string; email: string; displayName: string; avatarUrl?: string }): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.userAccounts) {
+      data.userAccounts = [];
+    }
+
+    const newUser = {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
+      createdAt: new Date(),
+      lastLoginAt: new Date(),
+      isActive: true
+    };
+
+    data.userAccounts.push(newUser);
+    this.saveData(data);
+  }
+
+  async getUserAccount(userId: string): Promise<any> {
+    const data = this.getData();
+    const userAccounts = data.userAccounts || [];
+    
+    const user = userAccounts.find((u: any) => u.id === userId);
+    if (user) {
+      // Convert date strings back to Date objects
+      user.createdAt = new Date(user.createdAt);
+      if (user.lastLoginAt) {
+        user.lastLoginAt = new Date(user.lastLoginAt);
+      }
+    }
+    
+    return user || null;
+  }
+
+  async updateUserLastLogin(userId: string): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.userAccounts) {
+      data.userAccounts = [];
+    }
+
+    const userIndex = data.userAccounts.findIndex((u: any) => u.id === userId);
+    if (userIndex !== -1) {
+      data.userAccounts[userIndex].lastLoginAt = new Date();
+      this.saveData(data);
+    }
+  }
+
+  // User Settings Methods
+  async setUserSetting(userId: string, key: string, value: any, type: 'string' | 'number' | 'boolean' | 'json', isSensitive: boolean = false): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.userSettings) {
+      data.userSettings = [];
+    }
+
+    const settingIndex = data.userSettings.findIndex((s: any) => s.userId === userId && s.key === key);
+    const setting = {
+      userId,
+      key,
+      value: type === 'json' ? JSON.stringify(value) : value,
+      type,
+      isSensitive,
+      updatedAt: new Date()
+    };
+
+    if (settingIndex !== -1) {
+      data.userSettings[settingIndex] = setting;
+    } else {
+      data.userSettings.push(setting);
+    }
+
+    this.saveData(data);
+  }
+
+  async getUserSetting(userId: string, key: string): Promise<any> {
+    const data = this.getData();
+    const userSettings = data.userSettings || [];
+    
+    const setting = userSettings.find((s: any) => s.userId === userId && s.key === key);
+    if (!setting) return null;
+
+    if (setting.type === 'json') {
+      try {
+        return JSON.parse(setting.value);
+      } catch {
+        return setting.value;
+      }
+    }
+
+    return setting.value;
+  }
+
+  async getAllUserSettings(userId: string): Promise<Record<string, any>> {
+    const data = this.getData();
+    const userSettings = data.userSettings || [];
+    
+    const userSettingsMap: Record<string, any> = {};
+    userSettings
+      .filter((s: any) => s.userId === userId)
+      .forEach((setting: any) => {
+        let value = setting.value;
+        if (setting.type === 'json') {
+          try {
+            value = JSON.parse(setting.value);
+          } catch {
+            // Keep original value if parsing fails
+          }
+        }
+        userSettingsMap[setting.key] = value;
+      });
+
+    return userSettingsMap;
+  }
+
+  async deleteUserSetting(userId: string, key: string): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.userSettings) {
+      data.userSettings = [];
+    }
+
+    data.userSettings = data.userSettings.filter((s: any) => !(s.userId === userId && s.key === key));
+    this.saveData(data);
+  }
+
+  // Integration Settings Methods
+  async createIntegrationSetting(integration: {
+    id: string;
+    userId: string;
+    integrationType: 'notion' | 'todoist' | 'calendar' | 'slack' | 'webhook';
+    integrationName: string;
+    isEnabled: boolean;
+    configData: any;
+    credentials?: string;
+    lastSyncAt?: Date;
+    syncStatus: 'active' | 'inactive' | 'error' | 'pending';
+  }): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.integrationSettings) {
+      data.integrationSettings = [];
+    }
+
+    const newIntegration = {
+      ...integration,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    data.integrationSettings.push(newIntegration);
+    this.saveData(data);
+  }
+
+  async getIntegrationSettings(userId: string, integrationType?: string): Promise<any[]> {
+    const data = this.getData();
+    const integrationSettings = data.integrationSettings || [];
+    
+    let filtered = integrationSettings.filter((s: any) => s.userId === userId);
+    
+    if (integrationType) {
+      filtered = filtered.filter((s: any) => s.integrationType === integrationType);
+    }
+
+    // Convert date strings back to Date objects
+    return filtered.map((integration: any) => ({
+      ...integration,
+      createdAt: new Date(integration.createdAt),
+      updatedAt: new Date(integration.updatedAt),
+      lastSyncAt: integration.lastSyncAt ? new Date(integration.lastSyncAt) : undefined
+    }));
+  }
+
+  async updateIntegrationSetting(integrationId: string, updates: {
+    isEnabled?: boolean;
+    configData?: any;
+    credentials?: string;
+    syncStatus?: 'active' | 'inactive' | 'error' | 'pending';
+    lastSyncAt?: Date;
+  }): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.integrationSettings) {
+      data.integrationSettings = [];
+    }
+
+    const integrationIndex = data.integrationSettings.findIndex((s: any) => s.id === integrationId);
+    if (integrationIndex !== -1) {
+      data.integrationSettings[integrationIndex] = {
+        ...data.integrationSettings[integrationIndex],
+        ...updates,
+        updatedAt: new Date()
+      };
+      this.saveData(data);
+    }
+  }
+
+  async deleteIntegrationSetting(integrationId: string): Promise<void> {
+    const data = this.getData();
+    
+    if (!data.integrationSettings) {
+      data.integrationSettings = [];
+    }
+
+    data.integrationSettings = data.integrationSettings.filter((s: any) => s.id !== integrationId);
+    this.saveData(data);
+  }
+
   close(): void {
     // Browser storage doesn't need explicit closing
   }

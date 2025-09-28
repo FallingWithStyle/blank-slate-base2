@@ -73,6 +73,27 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+  min-height: 400px; /* Prevent layout shift during lazy loading */
+}
+
+/* Prevent layout shifts during component loading */
+.suspense-fallback {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure consistent button sizing */
+.app-nav button {
+  min-width: 80px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Capture Interface */
