@@ -25,11 +25,9 @@ export {
 // Responsive
 export { 
   Responsive, 
-  useResponsiveValue, 
-  useBreakpoint 
+  useResponsiveValue 
 } from './responsive/ResponsiveUtils';
+export { useBreakpoint } from './responsive/useBreakpoint';
 
-// Performance
-export { LazyLoader } from '../performance/LazyLoader';
-export { PerformanceMonitor, PerformanceProvider } from '../performance/PerformanceMonitor';
-export { CacheManager } from '../performance/CacheManager';
+// Styles
+import './styles/utilities.css';

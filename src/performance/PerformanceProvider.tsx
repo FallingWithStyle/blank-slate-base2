@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { PerformanceMonitor, PerformanceMetrics, PerformanceBudgets, PerformanceAlerts } from './PerformanceMonitor';
 
 export interface PerformanceContextValue {

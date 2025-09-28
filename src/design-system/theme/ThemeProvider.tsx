@@ -124,6 +124,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
           root.style.setProperty(`--border-width-${key}`, value);
         });
 
+        // Apply animation tokens
+        Object.entries(designTokens.animations.duration).forEach(([key, value]) => {
+          root.style.setProperty(`--animation-duration-${key}`, value);
+        });
+
+        Object.entries(designTokens.animations.easing).forEach(([key, value]) => {
+          root.style.setProperty(`--animation-easing-${key}`, value);
+        });
+
+        Object.entries(designTokens.animations.delay).forEach(([key, value]) => {
+          root.style.setProperty(`--animation-delay-${key}`, value);
+        });
+
         // Set theme class on document for CSS targeting
         document.documentElement.className = `theme-${theme}`;
         document.documentElement.setAttribute('data-theme', theme);

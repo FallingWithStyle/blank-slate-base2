@@ -118,6 +118,29 @@ export interface Theme {
   colors: ColorTokens;
 }
 
+export interface AnimationTokens {
+  duration: {
+    fast: string;
+    normal: string;
+    slow: string;
+  };
+  easing: {
+    linear: string;
+    ease: string;
+    easeIn: string;
+    easeOut: string;
+    easeInOut: string;
+    bounce: string;
+    elastic: string;
+  };
+  delay: {
+    none: string;
+    short: string;
+    medium: string;
+    long: string;
+  };
+}
+
 export interface DesignTokens {
   colors: ColorTokens;
   typography: TypographyTokens;
@@ -125,6 +148,7 @@ export interface DesignTokens {
   breakpoints: BreakpointTokens;
   shadows: ShadowTokens;
   borders: BorderTokens;
+  animations: AnimationTokens;
   themes: {
     light: Theme;
     dark: Theme;
@@ -317,6 +341,30 @@ const borders: BorderTokens = {
   },
 };
 
+// Animation tokens
+const animations: AnimationTokens = {
+  duration: {
+    fast: '150ms',
+    normal: '300ms',
+    slow: '500ms',
+  },
+  easing: {
+    linear: 'linear',
+    ease: 'ease',
+    easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
+    easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
+    easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    bounce: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+    elastic: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+  },
+  delay: {
+    none: '0ms',
+    short: '100ms',
+    medium: '200ms',
+    long: '300ms',
+  },
+};
+
 // Theme definitions
 const themes = {
   light: {
@@ -341,6 +389,7 @@ export const designTokens: DesignTokens = {
   breakpoints,
   shadows,
   borders,
+  animations,
   themes,
 };
 

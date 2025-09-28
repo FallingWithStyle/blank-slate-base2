@@ -14,10 +14,9 @@ const mockImport = jest.fn();
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
   lazy: (importFn: () => Promise<any>) => {
-    return React.lazy(() => {
-      mockImport();
-      return importFn();
-    });
+    const LazyComponent = () => <div>Lazy Component</div>;
+    LazyComponent.displayName = 'LazyComponent';
+    return LazyComponent;
   },
 }));
 

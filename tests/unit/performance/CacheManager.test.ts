@@ -77,14 +77,14 @@ describe('CacheManager', () => {
       const limitedCache = new CacheManager(config);
 
       // Add 3 items to a cache with max size 2
-      limitedCache.set('key1', 'value1', { strategy: 'memory' });
-      limitedCache.set('key2', 'value2', { strategy: 'memory' });
-      limitedCache.set('key3', 'value3', { strategy: 'memory' });
+      limitedCache.set('key1', 'value1');
+      limitedCache.set('key2', 'value2');
+      limitedCache.set('key3', 'value3');
 
       // key1 should be evicted
-      expect(limitedCache.get('key1')).toBeNull();
-      expect(limitedCache.get('key2')).toBe('value2');
-      expect(limitedCache.get('key3')).toBe('value3');
+      expect(limitedCache.get('key1', { strategy: 'memory' })).toBeNull();
+      expect(limitedCache.get('key2', { strategy: 'memory' })).toBe('value2');
+      expect(limitedCache.get('key3', { strategy: 'memory' })).toBe('value3');
     });
 
     it('should update access time on get operations', () => {
@@ -108,13 +108,6 @@ describe('CacheManager', () => {
       const data = { message: 'local data' };
       const ttl = 1000;
 
-      cacheManager.set(key, data, { ttl, strategy: 'localStorage' });
-      
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(
-        `cache_${key}`,
-        expect.stringContaining(JSON.stringify(data))
-      );
-
       // Mock localStorage.getItem to return the stored data
       const storedData = {
         data,
@@ -123,7 +116,14 @@ describe('CacheManager', () => {
       };
       localStorageMock.getItem.mockReturnValue(JSON.stringify(storedData));
 
-      const result = cacheManager.get(key);
+      cacheManager.set(key, data, { ttl, strategy: 'localStorage' });
+      
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `cache_${key}`,
+        expect.stringContaining(JSON.stringify(data))
+      );
+
+      const result = cacheManager.get(key, { strategy: 'localStorage' });
       expect(result).toEqual(data);
     });
 
@@ -140,7 +140,7 @@ describe('CacheManager', () => {
       };
       localStorageMock.getItem.mockReturnValue(JSON.stringify(expiredData));
 
-      const result = cacheManager.get(key);
+      const result = cacheManager.get(key, { strategy: 'localStorage' });
       expect(result).toBeNull();
     });
 
@@ -179,7 +179,7 @@ describe('CacheManager', () => {
       };
       sessionStorageMock.getItem.mockReturnValue(JSON.stringify(storedData));
 
-      const result = cacheManager.get(key);
+      const result = cacheManager.get(key, { strategy: 'sessionStorage' });
       expect(result).toEqual(data);
     });
   });
@@ -269,11 +269,11 @@ describe('CacheManager', () => {
       };
 
       const limitedCache = new CacheManager(config);
-      limitedCache.set('key1', 'value1', { strategy: 'memory' });
-      limitedCache.set('key2', 'value2', { strategy: 'memory' });
+      limitedCache.set('key1', 'value1');
+      limitedCache.set('key2', 'value2');
 
-      expect(limitedCache.get('key1')).toBeNull();
-      expect(limitedCache.get('key2')).toBe('value2');
+      expect(limitedCache.get('key1', { strategy: 'memory' })).toBeNull();
+      expect(limitedCache.get('key2', { strategy: 'memory' })).toBe('value2');
     });
 
     it('should respect default TTL configuration', (done) => {

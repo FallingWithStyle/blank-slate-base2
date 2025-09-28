@@ -295,7 +295,7 @@ export class CacheManager {
 
   private evictLRU(): void {
     let oldestKey = '';
-    let oldestTime = Date.now();
+    let oldestTime = Infinity;
 
     for (const [key, entry] of this.memoryCache.entries()) {
       if (entry.lastAccessed < oldestTime) {
