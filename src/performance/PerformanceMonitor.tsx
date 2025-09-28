@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { usePerformance } from './PerformanceProvider';
 
 export interface PerformanceMetrics {
   fcp: number | null; // First Contentful Paint
@@ -33,6 +34,7 @@ export interface PerformanceMonitorProps {
   budgets?: Partial<PerformanceBudgets>;
   alerts?: PerformanceAlerts;
   onBudgetExceeded?: (metric: keyof PerformanceBudgets, value: number) => void;
+  onMetricsUpdate?: (metrics: Partial<PerformanceMetrics>) => void;
   enabled?: boolean;
 }
 
@@ -58,6 +60,7 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
   budgets = {},
   alerts = {},
   onBudgetExceeded,
+  onMetricsUpdate,
   enabled = true,
 }) => {
   const [metrics, setMetrics] = useState<PerformanceMetrics>({
@@ -77,7 +80,21 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
   const checkPerformanceBudget = useCallback((metric: keyof PerformanceBudgets, value: number) => {
     const budget = mergedBudgets[metric];
     if (value > budget) {
-      mergedAlerts[`on${metric.charAt(0).toUpperCase() + metric.slice(1)}` as keyof PerformanceAlerts]?.(value);
+      // Map metric names to alert function names
+      const alertMap: Record<keyof PerformanceBudgets, keyof PerformanceAlerts> = {
+        fcp: 'onSlowFCP',
+        lcp: 'onSlowLCP',
+        fid: 'onHighFID',
+        cls: 'onHighCLS',
+        memoryUsage: 'onHighMemoryUsage',
+        bundleSize: 'onLargeBundleSize',
+      };
+      
+      const alertFunction = alertMap[metric];
+      if (alertFunction && mergedAlerts[alertFunction]) {
+        mergedAlerts[alertFunction]?.(value);
+      }
+      
       onBudgetExceeded?.(metric, value);
     }
   }, [mergedBudgets, mergedAlerts, onBudgetExceeded]);
@@ -87,7 +104,8 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
       const updated = { ...prev, ...newMetrics, timestamp: Date.now() };
       return updated;
     });
-  }, []);
+    onMetricsUpdate?.(newMetrics);
+  }, [onMetricsUpdate]);
 
   const collectCoreWebVitals = useCallback(() => {
     if (!enabled || typeof window === 'undefined' || !window.performance) {
@@ -112,8 +130,10 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
       // Collect memory usage
       if ('memory' in window.performance) {
         const memory = (window.performance as any).memory;
-        const memoryUsageMB = memory.usedJSHeapSize / 1024 / 1024;
-        updateMetrics({ memoryUsage: memoryUsageMB });
+        if (memory && memory.usedJSHeapSize) {
+          const memoryUsageMB = memory.usedJSHeapSize / 1024 / 1024;
+          updateMetrics({ memoryUsage: memoryUsageMB });
+        }
       }
 
       // Estimate bundle size (this would be more accurate with webpack stats)
@@ -205,8 +225,10 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
     const memoryInterval = setInterval(() => {
       try {
         const memory = (window.performance as any).memory;
-        const memoryUsageMB = memory.usedJSHeapSize / 1024 / 1024;
-        updateMetrics({ memoryUsage: memoryUsageMB });
+        if (memory && memory.usedJSHeapSize) {
+          const memoryUsageMB = memory.usedJSHeapSize / 1024 / 1024;
+          updateMetrics({ memoryUsage: memoryUsageMB });
+        }
       } catch (error) {
         console.error('Error collecting memory metrics:', error);
       }
@@ -248,13 +270,7 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
 
 // Hook to access performance metrics
 export const usePerformanceMetrics = (): PerformanceMetrics | null => {
-  const [metrics] = useState<PerformanceMetrics | null>(null);
-
-  useEffect(() => {
-    // This would be connected to the PerformanceProvider context
-    // For now, return null as the context will be implemented separately
-    return () => {};
-  }, []);
-
+  // Import the usePerformance hook from PerformanceProvider
+  const { metrics } = usePerformance();
   return metrics;
 };

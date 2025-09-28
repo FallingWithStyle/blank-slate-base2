@@ -16,7 +16,12 @@ describe('DataMigrationService', () => {
         projects: []
       }),
       saveData: jest.fn().mockResolvedValue(undefined),
-      backup: jest.fn().mockResolvedValue(undefined)
+      backup: jest.fn().mockResolvedValue(undefined),
+      createInboxItem: jest.fn().mockResolvedValue(undefined),
+      createGTDItem: jest.fn().mockResolvedValue(undefined),
+      createProject: jest.fn().mockResolvedValue(undefined),
+      createAISession: jest.fn().mockResolvedValue(undefined),
+      createReviewSession: jest.fn().mockResolvedValue(undefined)
     } as any;
     
     dataMigrationService = new DataMigrationService(mockDatabaseService);

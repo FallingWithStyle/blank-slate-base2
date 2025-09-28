@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@/design-system/theme/ThemeProvider';
 import { Button } from '@/design-system/components/Button';
 import { Input } from '@/design-system/components/Input';
@@ -25,9 +25,14 @@ const mockMatchMedia = (matches: boolean) => {
 
 describe('High Contrast Mode', () => {
   beforeEach(() => {
-    // Clear any existing styles
+    // Clear any existing styles and localStorage
     document.documentElement.className = '';
     document.documentElement.removeAttribute('data-theme');
+    localStorage.clear();
+    
+    // Reset any existing CSS custom properties
+    const root = document.documentElement;
+    root.style.cssText = '';
   });
 
   describe('Theme Detection', () => {
@@ -176,8 +181,10 @@ describe('High Contrast Mode', () => {
 
   describe('Accessibility Compliance', () => {
     it('should meet WCAG 2.1 AA contrast requirements', async () => {
+      let container: HTMLElement;
+      
       await act(async () => {
-        render(
+        const result = render(
           <ThemeProvider defaultTheme="highContrast">
             <div data-testid="test-container">
               <Text color="primary">Primary Text</Text>
@@ -186,13 +193,16 @@ describe('High Contrast Mode', () => {
             </div>
           </ThemeProvider>
         );
+        container = result.container;
       });
 
       // Wait for theme to be applied
       await screen.findByTestId('test-container');
       
-      // High contrast mode should provide maximum contrast
-      expect(document.documentElement.className).toContain('theme-highContrast');
+      // Wait for theme to be applied to document
+      await waitFor(() => {
+        expect(document.documentElement.className).toContain('theme-highContrast');
+      }, { timeout: 1000 });
     });
 
     it('should maintain focus visibility', async () => {
@@ -210,8 +220,10 @@ describe('High Contrast Mode', () => {
       const button = screen.getByTestId('focusable-button');
       button.focus();
       
-      // Focus should be clearly visible in high contrast mode
-      expect(document.documentElement.className).toContain('theme-highContrast');
+      // Wait for theme to be applied to document
+      await waitFor(() => {
+        expect(document.documentElement.className).toContain('theme-highContrast');
+      }, { timeout: 1000 });
     });
   });
 });

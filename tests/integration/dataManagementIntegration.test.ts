@@ -1,4 +1,35 @@
 // Mock ConfigService to avoid import.meta issues
+const mockConfig = {
+  database: {
+    path: './test-database.db',
+    autoBackup: false,
+    backupInterval: 24
+  },
+  notion: {
+    apiKey: 'test-api-key',
+    databaseId: 'test-database-id',
+    workspaceId: 'test-workspace-id'
+  },
+  ai: {
+    modelPath: './models/test-model.gguf',
+    modelType: 'llama-hub',
+    maxTokens: 200,
+    temperature: 0.7,
+    enabled: false
+  },
+  sync: {
+    enabled: true,
+    interval: 60,
+    retryAttempts: 3,
+    retryDelay: 1000
+  },
+  export: {
+    enabled: true,
+    maxFileSize: 10485760,
+    supportedFormats: ['json', 'csv', 'notion']
+  }
+};
+
 jest.mock('../../src/services/configService', () => ({
   ConfigService: jest.fn().mockImplementation(() => ({
     getDatabaseConfig: () => ({
@@ -31,8 +62,15 @@ jest.mock('../../src/services/configService', () => ({
       interval: 30000,
       autoSync: false
     }),
-    updateConfig: jest.fn(),
-    validateConfig: jest.fn().mockReturnValue(true)
+    updateConfig: jest.fn().mockImplementation((updates) => {
+      // Update the mock config when updateConfig is called
+      Object.assign(mockConfig, updates);
+    }),
+    validateConfig: jest.fn().mockReturnValue({
+      isValid: true,
+      errors: []
+    }),
+    getConfig: jest.fn().mockImplementation(() => ({ ...mockConfig }))
   }))
 }));
 
@@ -54,7 +92,7 @@ describe('Data Management Integration Tests', () => {
   let dataMigrationService: DataMigrationService;
   let databaseOptimizer: DatabaseOptimizer;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     // Create test configuration
     configService = new ConfigService();
     configService.updateConfig({
@@ -95,6 +133,9 @@ describe('Data Management Integration Tests', () => {
     dataExportService = new DataExportService(databaseService);
     dataMigrationService = new DataMigrationService(databaseService);
     databaseOptimizer = new DatabaseOptimizer(databaseService);
+
+    // Clean up any existing data
+    await databaseService.clearAllData();
   });
 
   afterEach(() => {

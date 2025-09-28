@@ -300,8 +300,32 @@ export class DataMigrationService {
         });
       }
 
-      // Save transformed data
-      this.databaseService.saveData(data);
+      // Save transformed data using individual CRUD methods
+      if (data.inboxItems) {
+        for (const item of data.inboxItems) {
+          await this.databaseService.createInboxItem(item);
+        }
+      }
+      if (data.gtdItems) {
+        for (const item of data.gtdItems) {
+          await this.databaseService.createGTDItem(item);
+        }
+      }
+      if (data.projects) {
+        for (const project of data.projects) {
+          await this.databaseService.createProject(project);
+        }
+      }
+      if (data.aiSessions) {
+        for (const session of data.aiSessions) {
+          await this.databaseService.createAISession(session);
+        }
+      }
+      if (data.reviewSessions) {
+        for (const session of data.reviewSessions) {
+          await this.databaseService.createReviewSession(session);
+        }
+      }
 
     } catch (error) {
       console.error('Data transformation failed:', error);
@@ -426,8 +450,32 @@ export class DataMigrationService {
         throw new Error(`Backup ${backup.backupId} not found`);
       }
 
-      // Restore data
-      this.databaseService.saveData(data);
+      // Restore data using individual CRUD methods
+      if (data.inboxItems) {
+        for (const item of data.inboxItems) {
+          await this.databaseService.createInboxItem(item);
+        }
+      }
+      if (data.gtdItems) {
+        for (const item of data.gtdItems) {
+          await this.databaseService.createGTDItem(item);
+        }
+      }
+      if (data.projects) {
+        for (const project of data.projects) {
+          await this.databaseService.createProject(project);
+        }
+      }
+      if (data.aiSessions) {
+        for (const session of data.aiSessions) {
+          await this.databaseService.createAISession(session);
+        }
+      }
+      if (data.reviewSessions) {
+        for (const session of data.reviewSessions) {
+          await this.databaseService.createReviewSession(session);
+        }
+      }
 
     } catch (error) {
       console.error('Restore failed:', error);

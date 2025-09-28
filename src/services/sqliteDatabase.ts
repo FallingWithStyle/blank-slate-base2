@@ -863,6 +863,25 @@ export class SQLiteDatabaseService {
     stmt.run(integrationId);
   }
 
+  /**
+   * Clear all data from all tables (for testing purposes)
+   */
+  async clearAllData(): Promise<void> {
+    const tables = [
+      'inbox_items',
+      'gtd_items', 
+      'projects',
+      'review_sessions',
+      'user_settings',
+      'integration_settings'
+    ];
+
+    for (const table of tables) {
+      const stmt = this.db.prepare(`DELETE FROM ${table}`);
+      stmt.run();
+    }
+  }
+
   // Close database connection
   close(): void {
     this.db.close();

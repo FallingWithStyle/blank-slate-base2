@@ -33,8 +33,13 @@ export const DataManagementDashboard: React.FC<DataManagementDashboardProps> = (
   // Use the passed optimizer service instead of creating a new one
 
   useEffect(() => {
-    loadSyncStatus();
-    loadOptimizationMetrics();
+    const loadData = async () => {
+      await Promise.all([
+        loadSyncStatus(),
+        loadOptimizationMetrics()
+      ]);
+    };
+    loadData();
   }, []);
 
   const loadSyncStatus = async () => {

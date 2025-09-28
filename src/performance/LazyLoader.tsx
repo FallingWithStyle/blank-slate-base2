@@ -67,9 +67,14 @@ export class LazyLoader {
   ): ComponentType<T> {
     const { name, fallback: Fallback, errorBoundary: ErrorBoundary } = options;
 
-    // Check cache first
+    // Check cache first for the actual component (not the wrapper)
     if (componentCache.has(name)) {
-      return componentCache.get(name)!;
+      const CachedComponent = componentCache.get(name)!;
+      return (props: any) => (
+        <Suspense fallback={Fallback ? <Fallback /> : <div>Loading {name}...</div>}>
+          <CachedComponent {...props} />
+        </Suspense>
+      );
     }
 
     const LazyComponent = lazy(async () => {
@@ -77,7 +82,7 @@ export class LazyLoader {
         const module = await importFn();
         const Component = module.default;
         
-        // Cache the component
+        // Cache the actual component, not the wrapper
         componentCache.set(name, Component);
         
         return module;
@@ -89,27 +94,55 @@ export class LazyLoader {
 
     const WrappedComponent: ComponentType<any> = (props: any) => {
       const [error, setError] = useState<Error | null>(null);
+      const [retryKey, setRetryKey] = useState(0);
 
       const retry = useCallback(() => {
         setError(null);
         // Force reload by clearing cache
         componentCache.delete(name);
         preloadCache.delete(name);
+        // Force re-render by updating retry key
+        setRetryKey(prev => prev + 1);
       }, [name]);
 
-      if (error && ErrorBoundary) {
-        return <ErrorBoundary error={error} retry={retry} />;
+      // Error boundary class component
+      class ErrorBoundaryClass extends React.Component<
+        { children: React.ReactNode; onError: (error: Error) => void },
+        { hasError: boolean; error: Error | null }
+      > {
+        constructor(props: any) {
+          super(props);
+          this.state = { hasError: false, error: null };
+        }
+
+        static getDerivedStateFromError(error: Error) {
+          return { hasError: true, error };
+        }
+
+        componentDidCatch(error: Error) {
+          this.props.onError(error);
+        }
+
+        render() {
+          if (this.state.hasError && this.state.error) {
+            if (ErrorBoundary) {
+              return <ErrorBoundary error={this.state.error} retry={retry} />;
+            }
+            return <div>Error: {this.state.error.message}</div>;
+          }
+
+          return this.props.children;
+        }
       }
 
       return (
-        <Suspense fallback={Fallback ? <Fallback /> : <div>Loading {name}...</div>}>
-          <LazyComponent {...props} />
-        </Suspense>
+        <ErrorBoundaryClass onError={setError}>
+          <Suspense fallback={Fallback ? <Fallback /> : <div>Loading {name}...</div>}>
+            <LazyComponent key={retryKey} {...props} />
+          </Suspense>
+        </ErrorBoundaryClass>
       );
     };
-
-    // Cache the wrapped component
-    componentCache.set(name, WrappedComponent);
     
     return WrappedComponent;
   }
@@ -148,10 +181,13 @@ export class LazyLoader {
 
       const debouncedSetIntersecting = useCallback(
         debounce((intersecting: boolean) => {
-          setIsIntersecting(intersecting);
-          if (intersecting) {
-            setHasIntersected(true);
-          }
+          // Use React's act to wrap state updates
+          React.startTransition(() => {
+            setIsIntersecting(intersecting);
+            if (intersecting) {
+              setHasIntersected(true);
+            }
+          });
         }, debounceMs),
         [debounceMs]
       );
@@ -272,7 +308,9 @@ export class LazyLoader {
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
-                setIsInView(true);
+                React.startTransition(() => {
+                  setIsInView(true);
+                });
                 observer.disconnect();
               }
             });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { PerformanceMonitor, usePerformanceMetrics } from '@/performance/PerformanceMonitor';
 import { PerformanceProvider } from '@/performance/PerformanceProvider';
 
@@ -9,15 +9,24 @@ const mockPerformance = {
   getEntriesByType: jest.fn((type) => {
     if (type === 'paint') {
       return [
-        { name: 'first-contentful-paint', startTime: 1000 },
-        { name: 'largest-contentful-paint', startTime: 2000 }
+        { 
+          name: 'first-contentful-paint', 
+          startTime: 1000,
+          entryType: 'paint'
+        },
+        { 
+          name: 'largest-contentful-paint', 
+          startTime: 2000,
+          entryType: 'largest-contentful-paint'
+        }
       ];
     }
     if (type === 'navigation') {
       return [{
         responseStart: 100,
         requestStart: 0,
-        name: 'navigation'
+        name: 'navigation',
+        entryType: 'navigation'
       }];
     }
     return [];
@@ -64,11 +73,48 @@ Object.defineProperty(mockPerformance, 'memory', {
 
 // Mock PerformanceObserver
 const mockPerformanceObserver = jest.fn();
-mockPerformanceObserver.mockImplementation((callback) => ({
-  observe: jest.fn(),
-  disconnect: jest.fn(),
-  takeRecords: jest.fn(() => []),
-}));
+mockPerformanceObserver.mockImplementation((callback) => {
+  const observer = {
+    observe: jest.fn((options) => {
+      // Simulate paint entries being observed
+      if (options.entryTypes && options.entryTypes.includes('paint')) {
+        // Use act to ensure React updates are processed
+        setTimeout(() => {
+          act(() => {
+            callback({
+              getEntries: () => [
+                { 
+                  name: 'first-contentful-paint', 
+                  startTime: 1000,
+                  entryType: 'paint'
+                }
+              ]
+            });
+          });
+        }, 0);
+      }
+      // Simulate LCP entries being observed
+      if (options.entryTypes && options.entryTypes.includes('largest-contentful-paint')) {
+        setTimeout(() => {
+          act(() => {
+            callback({
+              getEntries: () => [
+                { 
+                  name: 'largest-contentful-paint', 
+                  startTime: 2000,
+                  entryType: 'largest-contentful-paint'
+                }
+              ]
+            });
+          });
+        }, 0);
+      }
+    }),
+    disconnect: jest.fn(),
+    takeRecords: jest.fn(() => []),
+  };
+  return observer;
+});
 
 // Mock matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -112,10 +158,51 @@ describe('PerformanceMonitor', () => {
     // Reset mocks
     jest.clearAllMocks();
     
+    // Create a fresh performance mock with memory property
+    const freshMockPerformance = {
+      now: jest.fn(() => Date.now()),
+      getEntriesByType: jest.fn((type) => {
+        if (type === 'paint') {
+          return [
+            { 
+              name: 'first-contentful-paint', 
+              startTime: 1000,
+              entryType: 'paint'
+            },
+            { 
+              name: 'largest-contentful-paint', 
+              startTime: 2000,
+              entryType: 'largest-contentful-paint'
+            }
+          ];
+        }
+        if (type === 'navigation') {
+          return [{
+            responseStart: 100,
+            requestStart: 0,
+            name: 'navigation',
+            entryType: 'navigation'
+          }];
+        }
+        return [];
+      }),
+      getEntriesByName: jest.fn(() => []),
+      mark: jest.fn(),
+      measure: jest.fn(),
+      clearMarks: jest.fn(),
+      clearMeasures: jest.fn(),
+      memory: {
+        usedJSHeapSize: 50 * 1024 * 1024, // 50MB
+        totalJSHeapSize: 100 * 1024 * 1024, // 100MB
+        jsHeapSizeLimit: 200 * 1024 * 1024, // 200MB
+      },
+    };
+    
     // Mock performance API
     Object.defineProperty(window, 'performance', {
-      value: mockPerformance,
+      value: freshMockPerformance,
       writable: true,
+      configurable: true,
     });
     
     // Mock PerformanceObserver
@@ -127,19 +214,21 @@ describe('PerformanceMonitor', () => {
 
   describe('Performance Metrics Collection', () => {
     it('should collect Core Web Vitals metrics', async () => {
-      // Mock paint entries
+      // Mock the performance API to return paint entries immediately
+      const mockPerformance = window.performance as any;
       mockPerformance.getEntriesByType.mockReturnValue([
-        {
-          name: 'first-contentful-paint',
+        { 
+          name: 'first-contentful-paint', 
           startTime: 1000,
-          entryType: 'paint',
+          entryType: 'paint'
         },
-        {
-          name: 'largest-contentful-paint',
+        { 
+          name: 'largest-contentful-paint', 
           startTime: 2000,
-          entryType: 'largest-contentful-paint',
-        },
+          entryType: 'largest-contentful-paint'
+        }
       ]);
+
 
       render(
         <PerformanceProvider>
@@ -149,10 +238,10 @@ describe('PerformanceMonitor', () => {
       );
 
       // Wait for the metrics to be collected
-      await screen.findByTestId('fcp');
-      
-      expect(screen.getByTestId('fcp')).toHaveTextContent('1000');
-      expect(screen.getByTestId('lcp')).toHaveTextContent('2000');
+      await waitFor(() => {
+        expect(screen.getByTestId('fcp')).toHaveTextContent('1000');
+        expect(screen.getByTestId('lcp')).toHaveTextContent('2000');
+      }, { timeout: 2000 });
     });
 
     it('should collect memory usage metrics', async () => {
@@ -163,10 +252,10 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
-      // Wait for the metrics to be collected
-      await screen.findByTestId('memory');
-      
-      expect(screen.getByTestId('memory')).toHaveTextContent('50');
+      // Wait for the memory metrics to be collected (happens via setInterval)
+      await waitFor(() => {
+        expect(screen.getByTestId('memory')).toHaveTextContent('50');
+      }, { timeout: 2000 });
     });
 
     it('should handle missing performance API gracefully', () => {
@@ -211,10 +300,11 @@ describe('PerformanceMonitor', () => {
   });
 
   describe('Performance Alerts', () => {
-    it('should alert on slow First Contentful Paint', () => {
+    it('should alert on slow First Contentful Paint', async () => {
       const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
       
       // Mock slow FCP
+      const mockPerformance = window.performance as any;
       mockPerformance.getEntriesByType.mockReturnValue([
         {
           name: 'first-contentful-paint',
@@ -229,15 +319,18 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'First Contentful Paint is slow:',
-        3000
-      );
+      // Wait for the alert to be triggered
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith(
+          'First Contentful Paint is slow:',
+          3000
+        );
+      }, { timeout: 2000 });
 
       consoleSpy.mockRestore();
     });
 
-    it('should alert on high memory usage', () => {
+    it('should alert on high memory usage', async () => {
       const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
       
       // Mock high memory usage
@@ -260,18 +353,31 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'High memory usage:',
-        150
-      );
+      // Wait for the memory alert to be triggered
+      await waitFor(() => {
+        expect(consoleSpy).toHaveBeenCalledWith(
+          'High memory usage:',
+          150
+        );
+      }, { timeout: 2000 });
 
       consoleSpy.mockRestore();
     });
   });
 
   describe('Performance Budgets', () => {
-    it('should track performance against budgets', () => {
+    it('should track performance against budgets', async () => {
       const mockOnBudgetExceeded = jest.fn();
+      
+      // Mock slow FCP to trigger budget exceeded
+      const mockPerformance = window.performance as any;
+      mockPerformance.getEntriesByType.mockReturnValue([
+        {
+          name: 'first-contentful-paint',
+          startTime: 3000, // 3 seconds - exceeds 2 second budget
+          entryType: 'paint',
+        },
+      ]);
       
       render(
         <PerformanceProvider onBudgetExceeded={mockOnBudgetExceeded}>
@@ -279,14 +385,10 @@ describe('PerformanceMonitor', () => {
         </PerformanceProvider>
       );
 
-      // Simulate budget exceeded
-      act(() => {
-        // Trigger budget check
-        jest.advanceTimersByTime(1000);
-      });
-
-      // Budget checks should be called
-      expect(mockOnBudgetExceeded).toHaveBeenCalled();
+      // Wait for the budget exceeded callback to be called
+      await waitFor(() => {
+        expect(mockOnBudgetExceeded).toHaveBeenCalledWith('fcp', 3000);
+      }, { timeout: 2000 });
     });
   });
 

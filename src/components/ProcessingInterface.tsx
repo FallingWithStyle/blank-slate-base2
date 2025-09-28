@@ -19,7 +19,10 @@ export const ProcessingInterface: React.FC<ProcessingInterfaceProps> = ({
   const [processingProgress, setProcessingProgress] = useState(0);
 
   useEffect(() => {
-    loadUnprocessedItems();
+    const loadData = async () => {
+      await loadUnprocessedItems();
+    };
+    loadData();
   }, []);
 
   const loadUnprocessedItems = async () => {

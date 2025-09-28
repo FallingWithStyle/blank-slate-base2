@@ -33,7 +33,10 @@ export const GTDBucketManager: React.FC<GTDBucketManagerProps> = ({
   });
 
   useEffect(() => {
-    loadData();
+    const loadDataAsync = async () => {
+      await loadData();
+    };
+    loadDataAsync();
   }, [activeTab]);
 
   const loadData = async () => {

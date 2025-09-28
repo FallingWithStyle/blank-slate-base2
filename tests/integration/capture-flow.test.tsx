@@ -68,7 +68,13 @@ jest.mock('@/services/sqliteDatabase', () => ({
     getAISessions: jest.fn().mockResolvedValue([]),
     createAISession: jest.fn().mockResolvedValue({}),
     getReviewSessions: jest.fn().mockResolvedValue([]),
-    createReviewSession: jest.fn().mockResolvedValue({})
+    createReviewSession: jest.fn().mockResolvedValue({}),
+    getUserAccount: jest.fn().mockResolvedValue(null),
+    createUserAccount: jest.fn().mockResolvedValue({}),
+    updateUserLastLogin: jest.fn().mockResolvedValue({}),
+    setUserSetting: jest.fn().mockResolvedValue({}),
+    getUserSetting: jest.fn().mockResolvedValue(null),
+    getAllUserSettings: jest.fn().mockResolvedValue({})
   }))
 }));
 

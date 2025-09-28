@@ -39,6 +39,23 @@ export const PerformanceProvider: React.FC<PerformanceProviderProps> = ({
   autoStart = true,
 }) => {
   const [metrics, setMetrics] = useState<PerformanceMetrics | null>(null);
+  
+  const handleMetricsUpdate = useCallback((newMetrics: Partial<PerformanceMetrics>) => {
+    setMetrics(prev => {
+      const updated = prev ? { ...prev, ...newMetrics, timestamp: Date.now() } : {
+        fcp: null,
+        lcp: null,
+        fid: null,
+        cls: null,
+        ttfb: null,
+        bundleSize: null,
+        memoryUsage: null,
+        timestamp: Date.now(),
+        ...newMetrics
+      };
+      return updated;
+    });
+  }, []);
   const [isMonitoring, setIsMonitoring] = useState(false);
 
   const startMonitoring = () => {
@@ -92,6 +109,7 @@ export const PerformanceProvider: React.FC<PerformanceProviderProps> = ({
           alerts={alerts}
           onBudgetExceeded={handleBudgetExceeded}
           enabled={isMonitoring}
+          onMetricsUpdate={handleMetricsUpdate}
         />
       )}
     </PerformanceContext.Provider>
