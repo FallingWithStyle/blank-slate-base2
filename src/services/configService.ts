@@ -165,18 +165,6 @@ export class ConfigService {
     }
   }
 
-  /**
-   * Load configuration from localStorage
-   */
-  private loadStoredConfiguration(): Partial<AppConfig> | null {
-    try {
-      const stored = localStorage.getItem('lucce-config');
-      return stored ? JSON.parse(stored) : null;
-    } catch (error) {
-      console.error('Failed to load stored configuration:', error);
-      return null;
-    }
-  }
 
   /**
    * Validate configuration

@@ -50,6 +50,18 @@ Object.defineProperty(mockPerformance, 'memory', {
   writable: true,
 });
 
+// Ensure the memory property is enumerable
+Object.defineProperty(mockPerformance, 'memory', {
+  value: {
+    usedJSHeapSize: 50 * 1024 * 1024, // 50MB
+    totalJSHeapSize: 100 * 1024 * 1024, // 100MB
+    jsHeapSizeLimit: 200 * 1024 * 1024, // 200MB
+  },
+  writable: true,
+  enumerable: true,
+  configurable: true,
+});
+
 // Mock PerformanceObserver
 const mockPerformanceObserver = jest.fn();
 mockPerformanceObserver.mockImplementation((callback) => ({

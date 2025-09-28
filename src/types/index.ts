@@ -7,6 +7,8 @@ export interface InboxItem {
   modifiedAt: Date;
   status: 'unprocessed' | 'processed' | 'archived';
   aiSuggestions?: AISuggestions;
+  syncedAt?: Date;
+  syncStatus?: 'pending' | 'synced' | 'error';
 }
 
 export interface AISuggestions {
@@ -32,6 +34,8 @@ export interface GTDItem {
   dueDate?: Date;
   context?: string[];
   tags?: string[];
+  syncedAt?: Date;
+  syncStatus?: 'pending' | 'synced' | 'error';
 }
 
 export interface Project {
@@ -42,6 +46,8 @@ export interface Project {
   createdAt: Date;
   modifiedAt: Date;
   completedAt?: Date;
+  syncedAt?: Date;
+  syncStatus?: 'pending' | 'synced' | 'error';
 }
 
 // Voice Recognition Types
@@ -73,4 +79,29 @@ export interface AppState {
   currentView: 'capture' | 'inbox' | 'processing' | 'daily-review' | 'weekly-review' | 'analytics';
   theme: 'light' | 'dark';
   sidebarOpen: boolean;
+}
+
+// Review Types
+export interface ReviewSession {
+  id: string;
+  type: 'daily' | 'weekly' | 'monthly';
+  sessionType: 'daily' | 'weekly' | 'monthly';
+  startTime: Date;
+  endTime?: Date;
+  itemsReviewed: number;
+  itemsCompleted: number;
+  itemsProcessed: number;
+  itemsArchived: number;
+  durationMinutes: number;
+  notes?: string;
+  completedAt?: Date;
+  createdAt: Date;
+}
+
+export interface ReviewMetrics {
+  totalSessions: number;
+  averageSessionDuration: number;
+  totalItemsReviewed: number;
+  completionRate: number;
+  lastReviewDate?: Date;
 }

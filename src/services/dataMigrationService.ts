@@ -1,5 +1,4 @@
 import { BrowserDatabaseService } from './browserDatabase';
-import { GTDItem, Project, GTDCategory } from '@/types';
 
 export interface MigrationResult {
   success: boolean;
@@ -56,7 +55,7 @@ export class DataMigrationService {
     try {
       // Create backup before migration
       try {
-        const backupInfo = await this.backupBeforeMigration();
+        await this.backupBeforeMigration();
         result.backupCreated = true;
       } catch (backupError) {
         // In test environments, backup might fail, but we can still proceed
@@ -134,7 +133,7 @@ export class DataMigrationService {
       this.validateVersionFormat(version);
 
       // Create backup before migration
-      const backupInfo = await this.backupBeforeMigration();
+      await this.backupBeforeMigration();
       result.backupCreated = true;
 
       // Get current data
@@ -205,7 +204,7 @@ export class DataMigrationService {
       }
 
       // Create backup before rollback
-      const backupInfo = await this.backupBeforeMigration();
+      await this.backupBeforeMigration();
       result.backupCreated = true;
 
       // Perform rollback

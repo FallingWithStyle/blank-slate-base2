@@ -1,5 +1,4 @@
 import { BrowserDatabaseService } from './browserDatabase';
-import { InboxItem, GTDItem, Project } from '@/types';
 
 export interface PerformanceMetrics {
   queryTime: number;
@@ -444,21 +443,21 @@ export class DatabaseOptimizer {
       const data = this.databaseService.getData();
       
       if (data.inboxItems) {
-        data.inboxItems = data.inboxItems.filter(item => 
+        data.inboxItems = data.inboxItems.filter((item: any) => 
           item.id && item.content && item.createdAt && 
           !isNaN(new Date(item.createdAt).getTime())
         );
       }
       
       if (data.gtdItems) {
-        data.gtdItems = data.gtdItems.filter(item => 
+        data.gtdItems = data.gtdItems.filter((item: any) => 
           item.id && item.content && item.category &&
           (!item.createdAt || !isNaN(new Date(item.createdAt).getTime()))
         );
       }
       
       if (data.projects) {
-        data.projects = data.projects.filter(project => 
+        data.projects = data.projects.filter((project: any) => 
           project.id && project.name
         );
       }

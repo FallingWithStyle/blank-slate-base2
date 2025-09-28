@@ -98,7 +98,7 @@ export class CloudSyncService {
         for (const item of data.inboxItems) {
           if (item.status === 'processed') {
             try {
-              const notionId = await this.retryOperation(() => 
+              await this.retryOperation(() => 
                 this.notionService.syncItem(item)
               );
               itemsSynced++;
@@ -258,7 +258,7 @@ export class CloudSyncService {
   /**
    * Resolve a specific conflict
    */
-  async resolveConflict(conflict: SyncConflict, resolution: ConflictResolution): Promise<void> {
+  async resolveConflict(conflict: SyncConflict, _resolution: ConflictResolution): Promise<void> {
     try {
       await this.notionService.resolveNotionConflict(conflict);
     } catch (error) {

@@ -22,7 +22,7 @@ export interface NotionItem {
 
 export interface NotionConflict {
   id: string;
-  type: 'gtd' | 'project';
+  type: 'inbox' | 'gtd' | 'project';
   localVersion: any;
   remoteVersion: any;
   lastModified: Date;

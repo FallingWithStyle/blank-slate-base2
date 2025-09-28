@@ -40,7 +40,7 @@ describe('LazyLoader', () => {
   describe('Component Lazy Loading', () => {
     it('should lazy load a component', async () => {
       const LazyTestComponent = LazyLoader.createLazyComponent(
-        () => Promise.resolve({ default: TestComponent }),
+        () => new Promise(resolve => setTimeout(() => resolve({ default: TestComponent }), 100)),
         { name: 'TestComponent' }
       );
 
@@ -50,19 +50,21 @@ describe('LazyLoader', () => {
         </Suspense>
       );
 
-      expect(screen.getByTestId('loading')).toBeInTheDocument();
+      // Should show loading initially - LazyLoader shows its own loading state
+      expect(screen.getByText('Loading TestComponent...')).toBeInTheDocument();
       
+      // Wait for component to load
       await waitFor(() => {
         expect(screen.getByTestId('test-component')).toBeInTheDocument();
         expect(screen.getByTestId('test-component')).toHaveTextContent('Lazy Test');
-      });
+      }, { timeout: 200 });
     });
 
     it('should handle loading errors gracefully', async () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       
       const LazyErrorComponent = LazyLoader.createLazyComponent(
-        () => Promise.reject(new Error('Load error')),
+        () => new Promise((_, reject) => setTimeout(() => reject(new Error('Load error')), 100)),
         { name: 'ErrorComponent' }
       );
 
@@ -72,9 +74,12 @@ describe('LazyLoader', () => {
         </Suspense>
       );
 
+      // Should show loading initially - LazyLoader shows its own loading state
+      expect(screen.getByText('Loading ErrorComponent...')).toBeInTheDocument();
+
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalledWith('Error loading component ErrorComponent:', expect.any(Error));
-      });
+      }, { timeout: 200 });
 
       consoleSpy.mockRestore();
     });
@@ -94,8 +99,8 @@ describe('LazyLoader', () => {
         </Suspense>
       );
 
-      // The Suspense fallback should be shown
-      expect(screen.getByTestId('loading')).toBeInTheDocument();
+      // The LazyLoader fallback should be shown
+      expect(screen.getByText('Loading TestComponent...')).toBeInTheDocument();
     });
   });
 
@@ -184,7 +189,7 @@ describe('LazyLoader', () => {
   describe('Route Lazy Loading', () => {
     it('should lazy load a route', async () => {
       const LazyRoute = LazyLoader.createLazyRoute(
-        () => Promise.resolve({ default: TestComponent }),
+        () => new Promise(resolve => setTimeout(() => resolve({ default: TestComponent }), 100)),
         { name: 'TestRoute' }
       );
 
@@ -194,7 +199,8 @@ describe('LazyLoader', () => {
         </Suspense>
       );
 
-      expect(screen.getByTestId('loading')).toBeInTheDocument();
+      // LazyLoader shows its own loading state
+      expect(screen.getByText('Loading TestRoute...')).toBeInTheDocument();
       
       await waitFor(() => {
         expect(screen.getByTestId('test-component')).toBeInTheDocument();
@@ -215,7 +221,7 @@ describe('LazyLoader', () => {
       render(<LazyDataComponent name="Data Test" />);
 
       // Should show loading initially
-      expect(screen.getByTestId('loading')).toBeInTheDocument();
+      expect(screen.getByText('Loading data for DataComponent...')).toBeInTheDocument();
       
       // Wait for data to load
       await waitFor(() => {

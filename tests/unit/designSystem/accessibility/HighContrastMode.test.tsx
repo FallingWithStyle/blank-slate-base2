@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import { ThemeProvider } from '@/design-system/theme/ThemeProvider';
 import { Button } from '@/design-system/components/Button';
 import { Input } from '@/design-system/components/Input';
@@ -176,38 +176,36 @@ describe('High Contrast Mode', () => {
 
   describe('Accessibility Compliance', () => {
     it('should meet WCAG 2.1 AA contrast requirements', async () => {
-      render(
-        <ThemeProvider defaultTheme="highContrast">
-          <div data-testid="test-container">
-            <Text color="primary">Primary Text</Text>
-            <Text color="secondary">Secondary Text</Text>
-            <Button>Button Text</Button>
-          </div>
-        </ThemeProvider>
-      );
+      await act(async () => {
+        render(
+          <ThemeProvider defaultTheme="highContrast">
+            <div data-testid="test-container">
+              <Text color="primary">Primary Text</Text>
+              <Text color="secondary">Secondary Text</Text>
+              <Button>Button Text</Button>
+            </div>
+          </ThemeProvider>
+        );
+      });
 
       // Wait for theme to be applied
       await screen.findByTestId('test-container');
-      
-      // Wait a bit more for the theme to be applied to document
-      await new Promise(resolve => setTimeout(resolve, 100));
       
       // High contrast mode should provide maximum contrast
       expect(document.documentElement.className).toContain('theme-highContrast');
     });
 
     it('should maintain focus visibility', async () => {
-      render(
-        <ThemeProvider defaultTheme="highContrast">
-          <Button data-testid="focusable-button">Focusable</Button>
-        </ThemeProvider>
-      );
+      await act(async () => {
+        render(
+          <ThemeProvider defaultTheme="highContrast">
+            <Button data-testid="focusable-button">Focusable</Button>
+          </ThemeProvider>
+        );
+      });
 
       // Wait for theme to be applied
       await screen.findByTestId('focusable-button');
-      
-      // Wait a bit more for the theme to be applied to document
-      await new Promise(resolve => setTimeout(resolve, 100));
       
       const button = screen.getByTestId('focusable-button');
       button.focus();

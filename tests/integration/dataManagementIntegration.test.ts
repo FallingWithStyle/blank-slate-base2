@@ -1,24 +1,40 @@
-// Mock import.meta before importing ConfigService
-const mockImportMeta = {
-  env: {
-    VITE_DATABASE_PATH: './test-database.db',
-    VITE_AI_MODEL_PATH: './test-model.gguf',
-    VITE_NOTION_API_KEY: 'test-api-key',
-    VITE_NOTION_DATABASE_ID: 'test-database-id'
-  }
-};
-
-// Mock the import.meta global
-Object.defineProperty(globalThis, 'import', {
-  value: {
-    meta: mockImportMeta
-  },
-  writable: true,
-  configurable: true
-});
-
-// Also mock it on the global object
-(globalThis as any).import = { meta: mockImportMeta };
+// Mock ConfigService to avoid import.meta issues
+jest.mock('../../src/services/configService', () => ({
+  ConfigService: jest.fn().mockImplementation(() => ({
+    getDatabaseConfig: () => ({
+      path: './test-database.db',
+      enableWAL: true,
+      enableForeignKeys: true,
+      pragma: {
+        journal_mode: 'WAL',
+        synchronous: 'NORMAL',
+        cache_size: -64000,
+        temp_store: 'memory'
+      }
+    }),
+    getAIConfig: () => ({
+      modelPath: './test-model.gguf',
+      contextLength: 4096,
+      temperature: 0.7,
+      topP: 0.9,
+      maxTokens: 512
+    }),
+    getNotionConfig: () => ({
+      apiKey: 'test-api-key',
+      databaseId: 'test-database-id',
+      workspaceId: 'test-workspace-id',
+      gtdDatabaseId: 'test-gtd-database-id',
+      projectsDatabaseId: 'test-projects-database-id'
+    }),
+    getSyncConfig: () => ({
+      enabled: false,
+      interval: 30000,
+      autoSync: false
+    }),
+    updateConfig: jest.fn(),
+    validateConfig: jest.fn().mockReturnValue(true)
+  }))
+}));
 
 import { SQLiteDatabaseService } from '../../src/services/sqliteDatabase';
 import { CloudSyncService } from '../../src/services/cloudSyncService';

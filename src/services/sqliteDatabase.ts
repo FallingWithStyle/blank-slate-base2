@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { InboxItem, GTDItem, Project, AISuggestions, ReviewSession, ReviewMetrics } from '@/types';
+import { InboxItem, GTDItem, Project, ReviewSession } from '@/types';
 
 export interface DatabaseConfig {
   path: string;
@@ -190,7 +190,7 @@ export class SQLiteDatabaseService {
     `);
 
     // Insert initial schema version
-    const versionCheck = this.db.prepare('SELECT version FROM schema_version ORDER BY version DESC LIMIT 1').get();
+    const versionCheck = this.db.prepare('SELECT version FROM schema_version ORDER BY version DESC LIMIT 1').get() as { version: number } | undefined;
     if (!versionCheck) {
       this.db.prepare('INSERT INTO schema_version (version) VALUES (2)').run();
     } else {
@@ -224,7 +224,7 @@ export class SQLiteDatabaseService {
   /**
    * Save all data (for compatibility with existing code)
    */
-  saveData(data: any): void {
+  saveData(_data: any): void {
     // This method is kept for compatibility but individual CRUD methods should be used
     console.warn('saveData method is deprecated. Use individual CRUD methods instead.');
   }
@@ -253,7 +253,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM inbox_items ORDER BY created_at DESC');
     const rows = stmt.all() as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       content: row.content,
       source: row.source,
@@ -270,7 +270,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM inbox_items WHERE status = ? ORDER BY created_at DESC');
     const rows = stmt.all('unprocessed') as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       content: row.content,
       source: row.source,
@@ -349,7 +349,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM gtd_items ORDER BY created_at DESC');
     const rows = stmt.all() as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       content: row.content,
       category: row.category,
@@ -370,7 +370,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM gtd_items WHERE category = ? ORDER BY created_at DESC');
     const rows = stmt.all(category) as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       content: row.content,
       category: row.category,
@@ -449,7 +449,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM gtd_items WHERE project_id = ? ORDER BY created_at DESC');
     const rows = stmt.all(projectId) as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       content: row.content,
       category: row.category,
@@ -490,7 +490,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM projects ORDER BY created_at DESC');
     const rows = stmt.all() as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       name: row.name,
       description: row.description,
@@ -566,7 +566,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM ai_sessions ORDER BY created_at DESC');
     const rows = stmt.all() as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       sessionType: row.session_type,
       inputData: JSON.parse(row.input_data),
@@ -598,13 +598,19 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare('SELECT * FROM review_sessions ORDER BY created_at DESC');
     const rows = stmt.all() as any[];
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
+      type: row.session_type,
       sessionType: row.session_type,
+      startTime: new Date(row.start_time || row.created_at),
+      endTime: row.end_time ? new Date(row.end_time) : undefined,
       itemsReviewed: row.items_reviewed,
+      itemsCompleted: row.items_completed || 0,
       itemsProcessed: row.items_processed,
       itemsArchived: row.items_archived,
       durationMinutes: row.duration_minutes,
+      notes: row.notes,
+      completedAt: row.completed_at ? new Date(row.completed_at) : undefined,
       createdAt: new Date(row.created_at)
     }));
   }
@@ -658,7 +664,7 @@ export class SQLiteDatabaseService {
 
   async getUserAccount(userId: string): Promise<any> {
     const stmt = this.db.prepare('SELECT * FROM user_accounts WHERE id = ?');
-    const row = stmt.get(userId);
+    const row = stmt.get(userId) as any;
     
     if (!row) return null;
     
@@ -702,7 +708,7 @@ export class SQLiteDatabaseService {
 
   async getUserSetting(userId: string, key: string): Promise<any> {
     const stmt = this.db.prepare('SELECT * FROM user_settings WHERE user_id = ? AND setting_key = ?');
-    const row = stmt.get(userId, key);
+    const row = stmt.get(userId, key) as any;
     
     if (!row) return null;
     
@@ -723,7 +729,7 @@ export class SQLiteDatabaseService {
     const rows = stmt.all(userId);
     
     const settings: Record<string, any> = {};
-    rows.forEach(row => {
+    rows.forEach((row: any) => {
       let value: any;
       switch (row.setting_type) {
         case 'number':
@@ -792,7 +798,7 @@ export class SQLiteDatabaseService {
     const stmt = this.db.prepare(query);
     const rows = stmt.all(...params);
     
-    return rows.map(row => ({
+    return rows.map((row: any) => ({
       id: row.id,
       userId: row.user_id,
       integrationType: row.integration_type,

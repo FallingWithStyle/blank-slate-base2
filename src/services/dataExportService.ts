@@ -1,5 +1,5 @@
 import { BrowserDatabaseService } from './browserDatabase';
-import { GTDItem, Project, GTDCategory } from '@/types';
+import { GTDItem, GTDCategory } from '@/types';
 
 export type ExportFormat = 'json' | 'csv' | 'notion';
 
