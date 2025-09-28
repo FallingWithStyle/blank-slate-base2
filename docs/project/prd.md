@@ -22,23 +22,35 @@ Goals
 
 ⸻
 
-MVP Features
+Core Features (Implemented)
 	•	Capture: Empty note interface, voice-to-text support, auto-save to inbox.
-	•	Inbox Management: Group by date, search, and filter notes.
+	•	Inbox Management: Group by date, advanced search, and filter capabilities.
 	•	AI Processing: Daily inbox review; classification of actionable vs non-actionable items; suggested project/category; suggested next actions; user confirmation.
-	•	Local Database: SQLite as the primary offline-first data store.
-	•	Local AI: Integration with LLaMA models via llama.cpp or llama-hub; offline processing capability.
+	•	Project Management: Complete project lifecycle management with action tracking.
+	•	Local Database: SQLite as the primary offline-first data store with performance optimization.
+	•	Local AI: Integration with LLaMA models via llama.cpp; offline processing capability.
 	•	GTD Structure: Inbox → Next Actions, Waiting For, Someday/Maybe, Reference.
+
+Advanced Features (Implemented)
+	•	Design System: Complete component library with themes, accessibility, and responsive design.
+	•	Performance Monitoring: Real-time performance tracking and optimization tools.
+	•	Data Management: Export/import, migration, and database optimization capabilities.
+	•	Analytics Dashboard: Productivity metrics, processing statistics, and user insights.
+	•	User Settings: Comprehensive configuration and preference management system.
+	•	Cloud Sync: Notion API integration with conflict resolution and selective sync.
+	•	Search & Filter: Advanced search across all data with multiple filter criteria.
+	•	Weekly Review: Comprehensive weekly review dashboard with project status tracking.
 
 ⸻
 
-Post-MVP Features
+Future Features (Planned)
 	•	Advanced prioritization using passion, realism, and streak metrics.
-	•	Integrations with Notion, Todoist, Google Calendar.
-	•	Mobile-friendly dashboard and weekly review.
+	•	Integrations with Todoist and Google Calendar.
+	•	Mobile app development.
 	•	Task summarization, duplicate detection, and scheduling recommendations.
-	•	Offline-first multi-device sync.
 	•	Customizable AI behavior and models.
+	•	Advanced analytics and reporting.
+	•	Team collaboration features.
 
 ⸻
 

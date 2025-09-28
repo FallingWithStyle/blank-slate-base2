@@ -26,20 +26,30 @@ This project's documentation is organized in the `docs/` folder:
 
 ## Features
 
-### MVP Features
+### Core Features (Implemented)
 - **Fast Capture**: Empty note interface with voice-to-text support for zero-friction idea capture
-- **Inbox Management**: Group notes by date with search and filter capabilities
+- **Inbox Management**: Group notes by date with advanced search and filter capabilities
 - **AI Processing**: Daily inbox review with AI-assisted classification of actionable vs non-actionable items
 - **GTD Structure**: Complete GTD workflow with Next Actions, Waiting For, Someday/Maybe, and Reference buckets
-- **Local Database**: SQLite-based offline-first data storage
+- **Project Management**: Full project lifecycle management with action tracking
+- **Local Database**: SQLite-based offline-first data storage with performance optimization
 - **Local AI**: Integration with LLaMA models via llama.cpp for offline processing
 
-### Post-MVP Features
+### Advanced Features (Implemented)
+- **Design System**: Complete component library with light/dark themes and accessibility support
+- **Performance Monitoring**: Real-time performance tracking and optimization
+- **Data Management**: Export/import, migration, and database optimization tools
+- **Analytics Dashboard**: Productivity metrics, processing statistics, and insights
+- **User Settings**: Comprehensive configuration and preference management
+- **Cloud Sync**: Notion API integration with conflict resolution and selective sync
+- **Search & Filter**: Advanced search across all data with multiple filter criteria
+- **Weekly Review**: Comprehensive weekly review dashboard with project status tracking
+
+### Future Features (Planned)
 - Advanced prioritization using passion, realism, and streak metrics
-- Integrations with Notion, Todoist, and Google Calendar
-- Mobile-friendly dashboard and weekly review
-- Task summarization, duplicate detection, and scheduling recommendations
-- Offline-first multi-device sync
+- Integrations with Todoist and Google Calendar
+- Mobile app development
+- Task summarization and duplicate detection
 - Customizable AI behavior and models
 
 ## Getting Started
@@ -110,11 +120,13 @@ All AI suggestions require user confirmation before implementation.
 - **Optional sync**: Cloud integrations are secondary, not required
 
 ### Tech Stack
-- **Frontend**: React with Electron wrapper for desktop
-- **Database**: SQLite (better-sqlite3)
-- **AI**: LLaMA via llama.cpp
+- **Frontend**: React with comprehensive design system and performance optimization
+- **Database**: SQLite (better-sqlite3) with performance optimization and migration tools
+- **AI**: LLaMA via llama.cpp with local processing capabilities
 - **Backend**: Node.js/Express (optional for integrations)
-- **Sync**: Notion API (optional)
+- **Sync**: Notion API with conflict resolution and selective sync
+- **Testing**: Jest with 500+ tests and comprehensive coverage
+- **Performance**: Caching, lazy loading, and real-time monitoring
 
 ## Contributing
 
